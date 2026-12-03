@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>死なない経営 1枚まとめ</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#191919;--sub:#666;--line:#e2e2e2;--panel:#f6f5f2;--accent:#257de0;--crit:#dc3c3d;--good:#00a888}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#191919;--fg:#efefef;--sub:#9c9c9c;--line:#333;--panel:#232323;--accent:#338ced;--crit:#eb6263;--good:#00a888}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#191919;--fg:#efefef;--sub:#9c9c9c;--line:#333;--panel:#232323;--accent:#338ced;--crit:#eb6263;--good:#00a888}
+@page{size:A4;margin:10mm}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","BIZ UDPGothic","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;font-size:10pt;line-height:1.42}
+.page{max-width:190mm;margin:0 auto;padding:6mm 16px}
+h1{font-size:19pt;margin:0}
+.sub{color:var(--sub)}
+.motto{font-size:12.5pt;font-weight:700;margin:2mm 0 3mm;color:var(--accent)}
+.goal{border:2px solid var(--accent);border-radius:8px;padding:2.5mm 4mm;margin:0 0 3mm;font-weight:700}
+ol.road{list-style:none;margin:0;padding:0;counter-reset:c -1}
+ol.road li{counter-increment:c;display:grid;grid-template-columns:8mm 30mm 1fr;gap:2mm;padding:1mm 0;border-bottom:1px solid var(--line)}
+ol.road li::before{content:counter(c);font-weight:700;color:var(--accent);font-size:13pt;line-height:1.2}
+ol.road b{font-size:10pt}
+ol.road span{font-size:9.8pt}
+.part{font-size:9pt;color:var(--sub);margin:2mm 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:3mm}
+.card{background:var(--panel);border-radius:8px;padding:3mm 4mm;font-size:10pt}
+.card h2{font-size:11pt;margin:0 0 1.5mm}
+table{border-collapse:collapse;width:100%;font-size:9.5pt}
+td,th{border-bottom:1px solid var(--line);padding:.8mm 1.5mm;text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--sub);font-weight:600}
+.hl td{font-weight:700}
+.mark{color:var(--crit);font-weight:700}.good{color:var(--good);font-weight:700}
+.end{text-align:center;font-size:13pt;font-weight:700;margin-top:3mm}
+.note{font-size:8.5pt;color:var(--sub)}
+@media (max-width:600px){.grid{grid-template-columns:1fr}ol.road li{grid-template-columns:7mm 1fr}ol.road li span{grid-column:2}}
+@media print{.page{padding:0}}
+</style>
+</head>
+<body><div class="page">
+<h1>「死なない経営」の数理　1枚まとめ</h1>
+<p class="motto">あなたが好きな裏通りの味が、10年後もそこにあるように</p>
+<p class="goal">ゴール：「一番儲かる所」ではなく「潰れない範囲で、十分儲かる所」を探す</p>
+
+<ol class="road">
+<li><b>なぜ学ぶか</b><span>守るのは店の文化。利益は道のり。大企業の「数学で立ち位置を決める」を小さな店へ。</span></li>
+<li><b>CPO</b><span>新しい客1人の「入場料」を店が払った額。みちお亭：{{CPO_EX_BUDGET}}万円 ÷ {{CPO_EX_N}}人 ＝ 約{{CPO_EX}}円。</span></li>
+<li><b>LTV</b><span>1人が通い続けて残す利益。{{GP}}円 × {{VISITS}}回 ＝ {{LTV}}円。CPOがLTVを超えると、客が増えるほど損。</span></li>
+<li><b>イノベーター理論</b><span>最初の客は安く呼べ、後の慎重な客ほど高くつく。1人に高く払うほど奥の層まで届く。</span></li>
+<li><b>利益逓減</b><span>倍払っても客は倍にならない（2,000→4,000円で{{N2000}}→{{N4000}}人）。客の数と1人あたりの儲けの綱引きで「利益の山」。</span></li>
+<li><b>山の頂上</b><span>頂上は坂の傾きゼロ＝「増えた1人の値段」がLTVと等しい所。{{PEAKX}}円・月{{PEAKP}}万円。全部測るグリッドサーチでも見つかる。</span></li>
+<li><b>平均の罠</b><span>平均で一番高い所は、外れ月に一番痛い。3,000円：{{P3000}}万円・赤字月{{RED3000}}%／5,000円：{{P5000}}万円・<span class="mark">{{RED5000}}%</span>。</span></li>
+<li><b>無収入耐性</b><span>蓄え{{SAVE}}万円で約{{TAISEI}}か月。問いは「崖に落ちる確率5%以下で一番儲かる所は？」へ。安全圏 {{SAFE150}}。</span></li>
+<li><b>ダム経営</b><span>ダムが深いほど崖は遠い。蓄え300万円なら安全圏 {{SAFE300}}。まず貯め、貯まったら攻める（半年で約{{PLAN_S6}}万円→頂上でも{{PLAN_RUIN}}%）。</span></li>
+<li><b>4つの方策</b><span>先に取り分ける／出費を減らす／入りを増やす／外にダム。効き目は計算で比べる（頂上で {{M0}}% → {{M1}}%・{{M2}}%・{{M3}}%・{{M4}}%）。</span></li>
+<li><b>悩み→数字</b><span>突発型（回数×1回の損）／じわじわ型（変化の向き）／制約型（越えてはいけない線）。崖はお金と体の2つ。</span></li>
+<li><b>全体の地図</b><span>データ整備→体力測定→解釈統計→機械学習→モンテカルロ→制約付き最適化→シナリオ分析→意思決定支援→見張り→もう一周。</span></li>
+</ol>
+
+<div class="grid">
+  <div class="card">
+    <h2>みちお亭の数字（説明用の仮の数値）</h2>
+    <table>
+      <tr><th>1人あたり広告費</th><th>平均利益</th><th>赤字月</th><th>1年で尽きる</th></tr>
+      <tr><td>3,000円</td><td>{{P3000}}万円</td><td>{{RED3000}}%</td><td>{{RUIN3000}}%</td></tr>
+      <tr><td>4,000円</td><td>{{P4000}}万円</td><td>{{RED4000}}%</td><td>{{RUIN4000}}%</td></tr>
+      <tr class="hl"><td>{{END_X}}円（安全圏の端）</td><td>{{END_P}}万円</td><td>{{RED4700}}%</td><td class="good">{{END_RUIN}}%</td></tr>
+      <tr class="hl"><td>5,000円（頂上）</td><td>{{P5000}}万円</td><td>{{RED5000}}%</td><td class="mark">{{RUIN5000}}%</td></tr>
+      <tr><td>6,000円</td><td>{{P6000}}万円</td><td>{{RED6000}}%</td><td>{{RUIN6000}}%</td></tr>
+    </table>
+    <p class="note">客単価{{PRICE}}円／固定費月{{FIX}}万円／生活費月{{LIVE}}万円／蓄え{{SAVE}}万円</p>
+  </div>
+  <div class="card">
+    <h2>2つの問い</h2>
+    <p><b>利益最大化</b>：どこまで進めば一番儲かるか？<br>→ {{PEAKX}}円（崖の確率 <span class="mark">{{RUIN5000}}%</span>）</p>
+    <p><b>死なない経営</b>：崖から落ちない範囲で、十分な高さはどこか？<br>→ {{END_X}}円（頂上の{{END_SHARE}}%の高さ、崖の確率 <span class="good">{{END_RUIN}}%</span>）</p>
+    <p class="note">たとえ：山＝利益／傾き＝微分／崖＝資金が尽きる線／ダム＝蓄え／地図と道＝数学と店主</p>
+  </div>
+</div>
+<p class="end">数学は地図を描き、どこに立つかは店主が決める。</p>
+</div></body>
+</html>

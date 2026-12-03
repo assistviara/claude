@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>死なない経営の数理</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#ffffff; --fg:#191919; --sub:#666666; --line:#e7e7e7; --panel:#f6f5f2;
+  --accent:#257de0; --s1:#257de0; --s2:#f47230; --s3:#00b894; --crit:#dc3c3d; --muted:#9a9a9a;
+  --safe:rgba(0,184,148,.16); --water:#7fb6ee;
+  --q1:#0b4fa0; --q2:#1f6cc8; --q3:#4b8fdc; --q4:#86b5ea; --q5:#bfd7f3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#191919; --fg:#efefef; --sub:#9c9c9c; --line:#303030; --panel:#232323;
+    --accent:#338ced; --s1:#338ced; --s2:#e76624; --s3:#00a888; --crit:#eb6263; --muted:#6f6f6f;
+    --safe:rgba(0,168,136,.20); --water:#2f6aa8;
+    --q1:#bfd7f3; --q2:#86b5ea; --q3:#4b8fdc; --q4:#2a6fc0; --q5:#1b4f8f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#191919; --fg:#efefef; --sub:#9c9c9c; --line:#303030; --panel:#232323;
+  --accent:#338ced; --s1:#338ced; --s2:#e76624; --s3:#00a888; --crit:#eb6263; --muted:#6f6f6f;
+  --safe:rgba(0,168,136,.20); --water:#2f6aa8;
+  --q1:#bfd7f3; --q2:#86b5ea; --q3:#4b8fdc; --q4:#2a6fc0; --q5:#1b4f8f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg)}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:56px 80px 64px;display:none;flex-direction:column;font-size:28px;line-height:1.6;background:var(--bg)}
+.slide.on{display:flex}
+.chap{font-size:20px;color:var(--sub);letter-spacing:.05em;margin-bottom:6px}
+h1{font-size:56px;line-height:1.3;margin:0 0 24px}
+h2{font-size:42px;line-height:1.35;margin:0 0 24px}
+h3{font-size:32px;margin:0 0 12px}
+p{margin:0 0 18px}
+ul,ol{margin:0 0 16px;padding-left:1.3em}
+li{margin:0 0 10px}
+.big{font-size:40px;line-height:1.5;font-weight:700}
+.huge{font-size:52px;line-height:1.45;font-weight:700}
+.center{text-align:center;justify-content:center;align-items:center}
+.sub{color:var(--sub)}
+.note{font-size:24px;color:var(--sub)}
+.box{background:var(--panel);border-radius:12px;padding:22px 28px;margin:0 0 18px}
+.bridge{border-left:8px solid var(--accent);background:var(--panel);border-radius:0 12px 12px 0;padding:22px 28px;font-size:30px}
+.bridge::before{content:"前の章から";display:block;font-size:22px;color:var(--sub);margin-bottom:4px}
+.ichigen{border:3px solid var(--accent);border-radius:16px;padding:36px 44px;font-size:40px;line-height:1.55;font-weight:700;width:100%;max-width:1080px}
+.ichigen::before{content:"一言でいうと";display:block;font-size:24px;font-weight:400;color:var(--accent);margin-bottom:10px}
+.quiz::before,.answer::before{display:block;font-size:24px;font-weight:700;margin-bottom:12px}
+.quiz::before{content:"確認クイズ";color:var(--s2)}
+.answer::before{content:"答え";color:var(--s3)}
+.quiz,.answer{font-size:32px}
+.quiz ol li,.answer ol li{margin-bottom:22px}
+.ans{display:block;font-weight:700;color:var(--fg)}
+.term{font-weight:700}
+.term small{font-weight:400;font-size:.85em;color:var(--sub)}
+table{border-collapse:collapse;font-size:26px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px 14px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:22px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--panel);font-weight:700}
+.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--sub);stroke-width:1.5}
+.chart .tick{font-size:22px;fill:var(--sub)}
+.chart .lab{font-size:22px;fill:var(--sub)}
+.chart .ann{font-size:24px;fill:var(--fg);font-weight:700}
+.chart .crit{fill:var(--crit)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+.card{background:var(--panel);border-radius:12px;padding:20px 24px;font-size:26px}
+.card h3{font-size:30px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:24px}
+.flow span{background:var(--panel);border-radius:10px;padding:10px 14px}
+.flow i{font-style:normal;color:var(--sub)}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.map div{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:22px;line-height:1.4}
+.map b{display:block;font-size:24px;margin-bottom:6px}
+.map span{display:inline-block;border:1px solid var(--accent);color:var(--fg);border-radius:6px;padding:0 8px;margin:0 6px 6px 0}
+.map i{font-style:normal;color:var(--sub)}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:22px;color:var(--sub);border:1px dashed var(--line);border-radius:10px;padding:14px 20px}
+.formula::before{content:"参考（読み飛ばしてよい）";display:block;font-family:inherit;font-size:20px;margin-bottom:6px}
+.mark{color:var(--crit);font-weight:700}
+.good{color:var(--s3);font-weight:700}
+.spacer{flex:1}
+#foot{position:absolute;left:80px;right:80px;bottom:18px;display:flex;justify-content:space-between;font-size:18px;color:var(--sub);pointer-events:none}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}
+#nav{position:fixed;right:12px;top:10px;display:flex;gap:8px;z-index:9;opacity:.6}
+#nav button{font:inherit;font-size:16px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{overflow:visible}
+  #stage{position:static;transform:none!important}
+  .slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always}
+  #nav,#foot,#bar{display:none}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ===================================================== 第0章 -->
+<section class="slide center" data-ch="0" data-title="はじめに">
+  <h1>「死なない経営」の数理</h1>
+  <p class="big sub">広告費から蓄えまで、一本の道でつなぐ</p>
+  <p class="note">自分で読み返して腹に落とすための教科書<br>数字はすべて説明用の仮の数値です</p>
+</section>
+
+<section class="slide center" data-ch="0" data-title="なぜこれを学ぶのか">
+  <p class="sub">この資料の出発点</p>
+  <p class="huge">あなたが好きな裏通りの味が、<br>10年後もそこにあるように</p>
+</section>
+
+<section class="slide" data-ch="0" data-title="なぜこれを学ぶのか">
+  <h2>守りたいのは「店の文化」。利益はそのための道のり</h2>
+  <div class="flow" style="font-size:32px;gap:18px">
+    <span>売上</span><i>のために→</i><span>利益</span><i>のために→</i><span style="border:3px solid var(--accent)">その店の文化を守る</span>
+  </div>
+  <p style="margin-top:36px">だから「利益をいくらでも大きく」ではなく、<br><b>店が続くこと</b>を先に考える。</p>
+</section>
+
+<section class="slide" data-ch="0" data-title="なぜこれを学ぶのか">
+  <h2>大企業は、数学で「どこに立つか」を決めている</h2>
+  <ul>
+    <li>航空会社：空席の数を見ながら、運賃を毎日変える</li>
+    <li>ホテル：曜日や混み具合で、宿泊料を決める</li>
+    <li>ネット広告：1回の表示にいくら払うかを、瞬時に決める</li>
+  </ul>
+  <p class="box">こうした「一番よい点を計算で探すこと」は、まだ<b>小さな店には届いていない</b>。</p>
+</section>
+
+<section class="slide" data-ch="0" data-title="なぜこれを学ぶのか">
+  <h2>全編を通す店：裏通りの定食屋「みちお亭」</h2>
+  <table>
+    <tr><td>客単価（1回の来店で払ってくれる額）</td><td class="r">1,200円</td></tr>
+    <tr><td>そのうち手元に残る額（食材費などを引いた残り）</td><td class="r">600円</td></tr>
+    <tr><td>固定費（家賃・パート代・光熱費の基本分）</td><td class="r">月60万円</td></tr>
+    <tr><td>店主の生活費（店から持ち出す額）</td><td class="r">月30万円</td></tr>
+    <tr><td>蓄え（手元のお金）</td><td class="r">150万円</td></tr>
+  </table>
+  <p class="note" style="margin-top:14px">架空の店です。この先の章は、すべてこの店の話として進めます。</p>
+</section>
+
+<section class="slide" data-ch="0" data-title="なぜこれを学ぶのか">
+  <h2>この資料で使う5つのたとえ</h2>
+  <table>
+    <tr><td><b>利益の山</b></td><td>広告費を変えると利益が上下する。頂上が利益最大</td></tr>
+    <tr><td><b>坂の傾き</b></td><td>山のその場所が登りか下りかを測る。頂上では傾きゼロ</td></tr>
+    <tr><td><b>崖</b></td><td>お金が尽きて、店が潰れるライン</td></tr>
+    <tr><td><b>ダム</b></td><td>蓄え。ダムが深いほど崖が遠くなる</td></tr>
+    <tr><td><b>地図と道</b></td><td>数学は地図を描く。どの道を歩くかは店主が決める</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="0" data-title="なぜこれを学ぶのか">
+  <h2>今日の道のり</h2>
+  <div class="flow">
+    <span>1 CPO</span><i>→</i><span>2 LTV</span><i>→</i><span>3 誰から来るか</span><i>→</i><span>4 効きが鈍る</span><i>→</i>
+    <span>5 山の頂上</span><i>→</i><span>6 平均の罠</span><i>→</i><span>7 崖までの距離</span><i>→</i>
+    <span>8 ダム</span><i>→</i><span>9 ダムの作り方</span><i>→</i><span>10 悩みを数字に</span><i>→</i><span>11 全体の地図</span><i>→</i><span>12 まとめ</span>
+  </div>
+  <p style="margin-top:30px">前半（1〜5章）で<b>山</b>を描き、後半（6〜9章）で<b>崖とダム</b>を描く。<br>最後（10〜12章）で、それを店主の悩みとサービスにつなぐ。</p>
+</section>
+
+<section class="slide center" data-ch="0" data-title="なぜこれを学ぶのか">
+  <p class="sub">この資料のゴール</p>
+  <p class="huge">「いちばん儲かる所」ではなく<br>「潰れない範囲で、十分儲かる所」を探せるようになる</p>
+</section>
+
+<section class="slide center" data-ch="0" data-title="なぜこれを学ぶのか">
+  <div class="ichigen">目指すのは「一番儲かる所」ではなく「潰れない範囲で十分儲かる所」。</div>
+</section>
+
+<section class="slide" data-ch="0" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>みちお亭が一番守りたいものは何？　売上・利益・店の文化のどれ？</li>
+    <li>この資料が探すのは「一番儲かる所」？　それとも別の所？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="0" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">店の文化。</span>売上は利益のため、利益は文化を守るための道のり。</li>
+    <li><span class="ans">「潰れない範囲で、十分儲かる所」。</span>一番儲かる所は、崖に近いことがある（第6章）。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第1章 CPO -->
+<section class="slide" data-ch="1" data-title="CPO">
+  <h2>第1章　CPO ― お客さん1人を呼ぶのにいくらかかるか</h2>
+  <div class="bridge">店を続けるには、まずお客さんに来てもらう必要がある。<br>だから最初に「1人呼ぶのに、いくらかかっているか」を測る。</div>
+</section>
+
+<section class="slide" data-ch="1" data-title="CPO">
+  <h2>CPOは、お客さん1人の「入場料」を店が払った額</h2>
+  <p><span class="term">CPO<small>（シー・ピー・オー：新しいお客さん1人を呼ぶのにかかった広告費）</small></span></p>
+  <p class="box">遊園地の入場料はお客さんが払う。<br>お店の場合は逆で、<b>店がお客さんの分を払って、来てもらっている</b>と考える。</p>
+</section>
+
+<section class="slide" data-ch="1" data-title="CPO">
+  <h2>みちお亭の先月：CPOは約3,000円</h2>
+  <div class="cols">
+    <div class="card"><h3>使った広告費</h3><p class="huge">11.6万円</p><p class="note">チラシとSNS広告の合計</p></div>
+    <div class="card"><h3>来た新しいお客さん</h3><p class="huge">39人</p><p class="note">「初めて来た」と答えた人</p></div>
+  </div>
+  <p class="big" style="margin-top:20px">広告費 ÷ 新しいお客さんの数 ＝ 1人あたり約3,000円</p>
+</section>
+
+<section class="slide" data-ch="1" data-title="CPO">
+  <h2>割るのは「新しいお客さん」だけ</h2>
+  <ul>
+    <li>常連さんは、広告がなくても来てくれる。数に入れるとCPOが安く見えてしまう</li>
+    <li>CPOだけでは、3,000円が高いのか安いのかは<b>まだ分からない</b></li>
+  </ul>
+  <p class="box">比べる相手が要る。それが次の章の「そのお客さんが残してくれる額」。</p>
+</section>
+
+<section class="slide center" data-ch="1" data-title="CPO">
+  <div class="ichigen">CPOは、新しいお客さん1人を連れてくる「入場料」を店が払った額。</div>
+</section>
+
+<section class="slide" data-ch="1" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>広告に5万円かけて、新しいお客さんが20人来た。CPOはいくら？</li>
+    <li>同じ月に常連さんが300人来た。CPOの計算に入れる？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="1" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">2,500円</span>（5万円 ÷ 20人）</li>
+    <li><span class="ans">入れない。</span>常連さんは広告で呼んだ人ではないから。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第2章 LTV -->
+<section class="slide" data-ch="2" data-title="LTV">
+  <h2>第2章　LTV ― そのお客さんは、生涯でいくら残してくれるか</h2>
+  <div class="bridge">入場料（CPO）は1人約3,000円だと分かった。<br>でも、それが高いか安いかは、まだ分からない。<br>だから次は、その1人が<b>店に残してくれる額</b>を測る。</div>
+</section>
+
+<section class="slide" data-ch="2" data-title="LTV">
+  <h2>LTVは、1人が通い続けて残してくれる利益の合計</h2>
+  <p><span class="term">LTV<small>（エル・ティー・ブイ：1人のお客さんが、通わなくなるまでに店に残してくれる利益の合計。「生涯の儲け」）</small></span></p>
+  <p class="box">1回の来店だけを見ない。<b>長いお付き合い全体</b>で見る。</p>
+</section>
+
+<section class="slide" data-ch="2" data-title="LTV">
+  <h2>みちお亭のLTVは12,000円</h2>
+  <table>
+    <tr><td>1回の来店で払ってくれる額</td><td class="r">1,200円</td></tr>
+    <tr><td>食材費などで出ていく額（売上の50%）</td><td class="r">−600円</td></tr>
+    <tr class="hl"><td>1回で手元に残る額</td><td class="r">600円</td></tr>
+    <tr><td>通わなくなるまでの来店回数（月2回 × 10か月）</td><td class="r">× 20回</td></tr>
+    <tr class="hl"><td>LTV（生涯の儲け）</td><td class="r">12,000円</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="2" data-title="LTV">
+  <h2>CPO3,000円で、LTV12,000円が返ってくる</h2>
+  <p class="big">1人呼ぶたびに　12,000円 − 3,000円 ＝ <span class="good">9,000円の儲け</span></p>
+  <p>だから今は、お客さんが増えるほど店は潤う。</p>
+</section>
+
+<section class="slide" data-ch="2" data-title="LTV">
+  <h2>LTVを超えるCPOを払うと、客が増えるほど損をする</h2>
+  <p class="big">CPOが13,000円なら　12,000円 − 13,000円 ＝ <span class="mark">1人あたり1,000円の損</span></p>
+  <p>10人来れば1万円の損、100人来れば10万円の損。<br>「繁盛しているのに苦しい」店は、ここに落ちていることがある。</p>
+</section>
+
+<section class="slide center" data-ch="2" data-title="LTV">
+  <div class="ichigen">LTV（1人が通い続けて残す利益）がCPOより小さければ、客が増えるほど損をする。</div>
+</section>
+
+<section class="slide" data-ch="2" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>1回で残る額が500円、生涯の来店が10回。LTVはいくら？</li>
+    <li>LTV 12,000円の店が、1人呼ぶのに15,000円の広告を続けたら、どうなる？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="2" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">5,000円</span>（500円 × 10回）</li>
+    <li><span class="ans">1人来るたびに3,000円の損。</span>客が増えるほど、損も大きくなる。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第3章 イノベーター理論 -->
+<section class="slide" data-ch="3" data-title="イノベーター理論">
+  <h2>第3章　イノベーター理論 ― 誰から先に来てくれるか</h2>
+  <div class="bridge">CPO（入場料）は、平均すると1人約3,000円だった。<br>では、<b>どのお客さんも同じ値段で呼べるのか？</b></div>
+</section>
+
+<section class="slide" data-ch="3" data-title="イノベーター理論">
+  <h2>新しいものは、5つの層の順に広がっていく</h2>
+  <svg viewBox="0 0 1100 400" class="chart" role="img" aria-label="5つの層の図"><path d="M60.0,320.0 L60.0,318.5 L62.5,318.4 L64.9,318.4 L67.4,318.3 L69.8,318.2 L72.3,318.1 L74.7,318.0 L77.2,317.9 L79.6,317.8 L82.1,317.7 L84.6,317.6 L87.0,317.4 L89.5,317.3 L91.9,317.2 L94.4,317.0 L96.8,316.9 L99.3,316.8 L101.8,316.6 L104.2,316.4 L106.7,316.3 L109.1,316.1 L111.6,315.9 L114.0,315.7 L116.5,315.5 L118.9,315.3 L121.4,315.1 L123.9,314.9 L126.3,314.6 L128.8,314.4 L131.2,314.1 L133.7,313.9 L136.1,313.6 L138.6,313.3 L141.1,313.0 L143.5,312.7 L146.0,312.4 L148.4,312.1 L150.9,311.7 L153.3,311.4 L155.8,311.0 L158.2,310.6 L160.7,310.2 L163.2,309.8 L165.6,309.4 L168.1,309.0 L170.5,308.5 L173.0,308.1 L175.4,307.6 L177.9,307.1 L180.4,306.6 L182.8,306.1 L185.3,305.5 L187.7,305.0 L190.2,304.4 L192.6,303.8 L195.1,303.2 L197.5,302.5 L200.0,301.9 L202.5,301.2 L204.9,300.5 L207.4,299.8 L209.8,299.1 L212.3,298.3 L214.7,297.5 L217.2,296.7 L219.6,295.9 L222.1,295.1 L224.6,294.2 L227.0,293.3 L229.5,292.4 L231.9,291.4 L234.4,290.5 L236.8,289.5 L239.3,288.5 L241.8,287.4 L241.8,320.0 Z" fill="var(--q1)" stroke="var(--bg)" stroke-width="3"><title>新しもの好き 2.5%</title></path><text x="160" y="350" text-anchor="middle" class="tick">新しもの好き 2.5%</text><path d="M244.2,320.0 L244.2,286.4 L246.7,285.3 L249.1,284.2 L251.6,283.0 L254.0,281.9 L256.5,280.7 L258.9,279.4 L261.4,278.2 L263.9,276.9 L266.3,275.6 L268.8,274.3 L271.2,272.9 L273.7,271.5 L276.1,270.1 L278.6,268.7 L281.1,267.2 L283.5,265.7 L286.0,264.2 L288.4,262.6 L290.9,261.0 L293.3,259.4 L295.8,257.7 L298.2,256.1 L300.7,254.4 L303.2,252.6 L305.6,250.9 L308.1,249.1 L310.5,247.3 L313.0,245.5 L315.4,243.6 L317.9,241.7 L320.4,239.8 L322.8,237.8 L325.3,235.9 L327.7,233.9 L330.2,231.9 L332.6,229.8 L335.1,227.8 L337.5,225.7 L340.0,223.6 L342.5,221.4 L344.9,219.3 L347.4,217.1 L349.8,214.9 L352.3,212.7 L354.7,210.5 L357.2,208.2 L359.6,206.0 L362.1,203.7 L364.6,201.4 L367.0,199.1 L369.5,196.7 L371.9,194.4 L374.4,192.1 L376.8,189.7 L379.3,187.3 L381.8,185.0 L384.2,182.6 L386.7,180.2 L389.1,177.8 L391.6,175.4 L394.0,173.0 L396.5,170.6 L396.5,320.0 Z" fill="var(--q2)" stroke="var(--bg)" stroke-width="3"><title>早めに乗る人 13.5%</title></path><text x="320" y="384" text-anchor="middle" class="tick">早めに乗る人 13.5%</text><path d="M398.9,320.0 L398.9,168.2 L401.4,165.8 L403.9,163.4 L406.3,161.0 L408.8,158.6 L411.2,156.2 L413.7,153.8 L416.1,151.5 L418.6,149.1 L421.1,146.8 L423.5,144.4 L426.0,142.1 L428.4,139.8 L430.9,137.5 L433.3,135.3 L435.8,133.0 L438.2,130.8 L440.7,128.6 L443.2,126.4 L445.6,124.2 L448.1,122.1 L450.5,120.0 L453.0,117.9 L455.4,115.9 L457.9,113.9 L460.4,111.9 L462.8,110.0 L465.3,108.1 L467.7,106.2 L470.2,104.4 L472.6,102.6 L475.1,100.9 L477.5,99.2 L480.0,97.5 L482.5,95.9 L484.9,94.4 L487.4,92.9 L489.8,91.4 L492.3,90.0 L494.7,88.6 L497.2,87.3 L499.6,86.0 L502.1,84.8 L504.6,83.7 L507.0,82.6 L509.5,81.5 L511.9,80.6 L514.4,79.6 L516.8,78.8 L519.3,78.0 L521.8,77.2 L524.2,76.5 L526.7,75.9 L529.1,75.3 L531.6,74.8 L534.0,74.4 L536.5,74.0 L538.9,73.7 L541.4,73.4 L543.9,73.2 L546.3,73.1 L548.8,73.0 L548.8,320.0 Z" fill="var(--q3)" stroke="var(--bg)" stroke-width="3"><title>前のほうの多数派 34%</title></path><text x="473" y="350" text-anchor="middle" class="tick">前のほうの多数派 34%</text><path d="M551.2,320.0 L551.2,73.0 L553.7,73.1 L556.1,73.2 L558.6,73.4 L561.1,73.7 L563.5,74.0 L566.0,74.4 L568.4,74.8 L570.9,75.3 L573.3,75.9 L575.8,76.5 L578.2,77.2 L580.7,78.0 L583.2,78.8 L585.6,79.6 L588.1,80.6 L590.5,81.5 L593.0,82.6 L595.4,83.7 L597.9,84.8 L600.4,86.0 L602.8,87.3 L605.3,88.6 L607.7,90.0 L610.2,91.4 L612.6,92.9 L615.1,94.4 L617.5,95.9 L620.0,97.5 L622.5,99.2 L624.9,100.9 L627.4,102.6 L629.8,104.4 L632.3,106.2 L634.7,108.1 L637.2,110.0 L639.6,111.9 L642.1,113.9 L644.6,115.9 L647.0,117.9 L649.5,120.0 L651.9,122.1 L654.4,124.2 L656.8,126.4 L659.3,128.6 L661.8,130.8 L664.2,133.0 L666.7,135.3 L669.1,137.5 L671.6,139.8 L674.0,142.1 L676.5,144.4 L678.9,146.8 L681.4,149.1 L683.9,151.5 L686.3,153.8 L688.8,156.2 L691.2,158.6 L693.7,161.0 L696.1,163.4 L698.6,165.8 L701.1,168.2 L701.1,320.0 Z" fill="var(--q4)" stroke="var(--bg)" stroke-width="3"><title>後ろのほうの多数派 34%</title></path><text x="627" y="384" text-anchor="middle" class="tick">後ろのほうの多数派 34%</text><path d="M703.5,320.0 L703.5,170.6 L706.0,173.0 L708.4,175.4 L710.9,177.8 L713.3,180.2 L715.8,182.6 L718.2,185.0 L720.7,187.3 L723.2,189.7 L725.6,192.1 L728.1,194.4 L730.5,196.7 L733.0,199.1 L735.4,201.4 L737.9,203.7 L740.4,206.0 L742.8,208.2 L745.3,210.5 L747.7,212.7 L750.2,214.9 L752.6,217.1 L755.1,219.3 L757.5,221.4 L760.0,223.6 L762.5,225.7 L764.9,227.8 L767.4,229.8 L769.8,231.9 L772.3,233.9 L774.7,235.9 L777.2,237.8 L779.6,239.8 L782.1,241.7 L784.6,243.6 L787.0,245.5 L789.5,247.3 L791.9,249.1 L794.4,250.9 L796.8,252.6 L799.3,254.4 L801.8,256.1 L804.2,257.7 L806.7,259.4 L809.1,261.0 L811.6,262.6 L814.0,264.2 L816.5,265.7 L818.9,267.2 L821.4,268.7 L823.9,270.1 L826.3,271.5 L828.8,272.9 L831.2,274.3 L833.7,275.6 L836.1,276.9 L838.6,278.2 L841.1,279.4 L843.5,280.7 L846.0,281.9 L848.4,283.0 L850.9,284.2 L853.3,285.3 L855.8,286.4 L858.2,287.4 L860.7,288.5 L863.2,289.5 L865.6,290.5 L868.1,291.4 L870.5,292.4 L873.0,293.3 L875.4,294.2 L877.9,295.1 L880.4,295.9 L882.8,296.7 L885.3,297.5 L887.7,298.3 L890.2,299.1 L892.6,299.8 L895.1,300.5 L897.5,301.2 L900.0,301.9 L902.5,302.5 L904.9,303.2 L907.4,303.8 L909.8,304.4 L912.3,305.0 L914.7,305.5 L917.2,306.1 L919.6,306.6 L922.1,307.1 L924.6,307.6 L927.0,308.1 L929.5,308.5 L931.9,309.0 L934.4,309.4 L936.8,309.8 L939.3,310.2 L941.8,310.6 L944.2,311.0 L946.7,311.4 L949.1,311.7 L951.6,312.1 L954.0,312.4 L956.5,312.7 L958.9,313.0 L961.4,313.3 L963.9,313.6 L966.3,313.9 L968.8,314.1 L971.2,314.4 L973.7,314.6 L976.1,314.9 L978.6,315.1 L981.1,315.3 L983.5,315.5 L986.0,315.7 L988.4,315.9 L990.9,316.1 L993.3,316.3 L995.8,316.4 L998.2,316.6 L1000.7,316.8 L1003.2,316.9 L1005.6,317.0 L1008.1,317.2 L1010.5,317.3 L1013.0,317.4 L1015.4,317.6 L1017.9,317.7 L1020.4,317.8 L1022.8,317.9 L1025.3,318.0 L1027.7,318.1 L1030.2,318.2 L1032.6,318.3 L1035.1,318.4 L1037.5,318.4 L1040.0,318.5 L1040.0,320.0 Z" fill="var(--q5)" stroke="var(--bg)" stroke-width="3"><title>最後まで慎重な人 16%</title></path><text x="856" y="350" text-anchor="middle" class="tick">最後まで慎重な人 16%</text><text x="75" y="40" class="ann" text-anchor="start">← 先に来る（呼ぶのが安い）</text><text x="1025" y="40" class="ann" text-anchor="end">後から来る（呼ぶのが高い）→</text></svg>
+  <p class="note"><span class="term">イノベーター理論<small>（新しいものが、飛びつく人から慎重な人へ順に広がるという考え方）</small></span>。出典：E.M.ロジャーズ『イノベーションの普及』（1962年）</p>
+</section>
+
+<section class="slide" data-ch="3" data-title="イノベーター理論">
+  <h2>みちお亭でいえば、呼び方の手間がちがう</h2>
+  <div class="cols">
+    <div class="card"><h3>先に来る人</h3><p>新しい店を見つけるのが好き。<br>SNSの投稿1回で来てくれる。</p><p class="good">呼ぶのが安い</p></div>
+    <div class="card"><h3>後から来る人</h3><p>評判が固まるまで来ない。<br>チラシ・クーポン・口コミを何度も重ねて、やっと来る。</p><p class="mark">呼ぶのが高い</p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="3" data-title="イノベーター理論">
+  <h2>1人に高く払うほど、奥の層まで届く</h2>
+  <table>
+    <tr><th>1人を呼ぶのに払ってよい額</th><th class="r">月に来る新しいお客さん</th></tr>
+    <tr><td>1,000円まで</td><td class="r">15人</td></tr>
+    <tr><td>3,000円まで</td><td class="r">39人</td></tr>
+    <tr><td>5,000円まで</td><td class="r">57人</td></tr>
+    <tr><td>いくら払っても</td><td class="r">120人には届かない</td></tr>
+  </table>
+  <p class="note" style="margin-top:14px">ここから先、「広告費」は<b>1人を呼ぶのにかける額（CPO）</b>のことを指します。</p>
+</section>
+
+<section class="slide center" data-ch="3" data-title="イノベーター理論">
+  <div class="ichigen">最初の客は安く呼べ、後の客ほど呼ぶのに高くつく。</div>
+</section>
+
+<section class="slide" data-ch="3" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>開店直後に来てくれる客と、3年目に初めて来る客。呼ぶのにお金がかかるのはどちら？</li>
+    <li>広告費を上げると、どの層のお客さんが新しく増える？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="3" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">3年目に初めて来る客。</span>慎重な層ほど、呼ぶのに手間とお金がかかる。</li>
+    <li><span class="ans">後ろの層（慎重な人たち）。</span>先に来る層は、もう来ているから。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第4章 利益逓減 -->
+<section class="slide" data-ch="4" data-title="利益逓減の法則">
+  <h2>第4章　利益逓減の法則 ― 広告費を増やすほど、効きは悪くなる</h2>
+  <div class="bridge">後から来る人ほど、呼ぶのに高くつく。<br>では、広告費を増やし続けたら、<b>利益はどうなるか？</b></div>
+</section>
+
+<section class="slide" data-ch="4" data-title="利益逓減の法則">
+  <h2>広告費を倍にしても、客は倍にならない</h2>
+  <p class="big">1人あたり2,000円 → 4,000円（2倍）</p>
+  <p class="big">新しいお客さん　27人 → 49人（1.8倍）</p>
+  <p><span class="term">利益逓減の法則<small>（ていげん：増やせば増やすほど、増えた分の効き目がだんだん小さくなること）</small></span></p>
+</section>
+
+<section class="slide" data-ch="4" data-title="利益逓減の法則">
+  <h2>「最後に増えた1人」は、どんどん高くなる</h2>
+  <table>
+    <tr><th>広告費を1,000円上げたとき</th><th class="r">増えた客</th><th class="r">増えた1人を呼ぶのにかかった額</th></tr>
+    <tr><td>2,000円 → 3,000円</td><td class="r">+11.3人</td><td class="r">5,400円</td></tr>
+    <tr><td>3,000円 → 4,000円</td><td class="r">+9.9人</td><td class="r">7,900円</td></tr>
+    <tr><td>4,000円 → 5,000円</td><td class="r">+8.7人</td><td class="r">10,600円</td></tr>
+    <tr class="hl"><td>5,000円 → 6,000円</td><td class="r">+7.6人</td><td class="r"><span class="mark">13,500円</span></td></tr>
+  </table>
+  <p class="note" style="margin-top:12px">5,000円を超えると、増えた1人の値段がLTV（12,000円）を超える＝呼ぶほど損。</p>
+</section>
+
+<section class="slide" data-ch="4" data-title="利益逓減の法則">
+  <h2>「客の数」と「1人あたりの儲け」の綱引き</h2>
+  <div class="two"><svg viewBox="0 0 540 400" role="img" aria-label="客の数のグラフ" class="chart"><line x1="70" x2="495" y1="330.0" y2="330.0" class="grid"/><text x="60" y="337.0" text-anchor="end" class="tick">0</text><line x1="70" x2="495" y1="240.0" y2="240.0" class="grid"/><text x="60" y="247.0" text-anchor="end" class="tick">40</text><line x1="70" x2="495" y1="150.0" y2="150.0" class="grid"/><text x="60" y="157.0" text-anchor="end" class="tick">80</text><line x1="70" x2="495" y1="60.0" y2="60.0" class="grid"/><text x="60" y="67.0" text-anchor="end" class="tick">120</text><text x="70.0" y="360" text-anchor="middle" class="tick">0</text><text x="211.7" y="360" text-anchor="middle" class="tick">4,000</text><text x="353.3" y="360" text-anchor="middle" class="tick">8,000</text><text x="495.0" y="360" text-anchor="middle" class="tick">12,000</text><line x1="70" x2="495" y1="330.0" y2="330.0" class="axis"/><text x="282" y="392" text-anchor="middle" class="lab">1人あたり広告費（円）</text><text x="4" y="34" text-anchor="start" class="lab">新規客（人／月）</text><path d="M70.0,330.0 L73.5,326.5 L77.1,323.1 L80.6,319.7 L84.2,316.3 L87.7,313.0 L91.2,309.8 L94.8,306.5 L98.3,303.4 L101.9,300.2 L105.4,297.1 L109.0,294.1 L112.5,291.0 L116.0,288.1 L119.6,285.1 L123.1,282.2 L126.7,279.3 L130.2,276.5 L133.8,273.7 L137.3,271.0 L140.8,268.2 L144.4,265.6 L147.9,262.9 L151.5,260.3 L155.0,257.7 L158.5,255.1 L162.1,252.6 L165.6,250.1 L169.2,247.7 L172.7,245.3 L176.2,242.9 L179.8,240.5 L183.3,238.2 L186.9,235.9 L190.4,233.6 L194.0,231.4 L197.5,229.2 L201.0,227.0 L204.6,224.8 L208.1,222.7 L211.7,220.6 L215.2,218.5 L218.8,216.5 L222.3,214.5 L225.8,212.5 L229.4,210.5 L232.9,208.6 L236.5,206.6 L240.0,204.8 L243.5,202.9 L247.1,201.0 L250.6,199.2 L254.2,197.4 L257.7,195.7 L261.2,193.9 L264.8,192.2 L268.3,190.5 L271.9,188.8 L275.4,187.1 L279.0,185.5 L282.5,183.9 L286.0,182.3 L289.6,180.7 L293.1,179.1 L296.7,177.6 L300.2,176.1 L303.8,174.6 L307.3,173.1 L310.8,171.6 L314.4,170.2 L317.9,168.8 L321.5,167.4 L325.0,166.0 L328.5,164.6 L332.1,163.3 L335.6,161.9 L339.2,160.6 L342.7,159.3 L346.2,158.0 L349.8,156.8 L353.3,155.5 L356.9,154.3 L360.4,153.1 L364.0,151.9 L367.5,150.7 L371.0,149.5 L374.6,148.4 L378.1,147.2 L381.7,146.1 L385.2,145.0 L388.8,143.9 L392.3,142.8 L395.8,141.7 L399.4,140.7 L402.9,139.7 L406.5,138.6 L410.0,137.6 L413.5,136.6 L417.1,135.6 L420.6,134.6 L424.2,133.7 L427.7,132.7 L431.2,131.8 L434.8,130.9 L438.3,129.9 L441.9,129.0 L445.4,128.2 L449.0,127.3 L452.5,126.4 L456.0,125.6 L459.6,124.7 L463.1,123.9 L466.7,123.0 L470.2,122.2 L473.8,121.4 L477.3,120.6 L480.8,119.9 L484.4,119.1 L487.9,118.3 L491.5,117.6 L495.0,116.8" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round"/><text x="353.3" y="135.5" text-anchor="middle" class="ann">客の数 ↑</text></svg><svg viewBox="0 0 540 400" role="img" aria-label="1人あたりの儲けのグラフ" class="chart"><line x1="90" x2="495" y1="330.0" y2="330.0" class="grid"/><text x="80" y="337.0" text-anchor="end" class="tick">0</text><line x1="90" x2="495" y1="240.0" y2="240.0" class="grid"/><text x="80" y="247.0" text-anchor="end" class="tick">4,000</text><line x1="90" x2="495" y1="150.0" y2="150.0" class="grid"/><text x="80" y="157.0" text-anchor="end" class="tick">8,000</text><line x1="90" x2="495" y1="60.0" y2="60.0" class="grid"/><text x="80" y="67.0" text-anchor="end" class="tick">12,000</text><text x="90.0" y="360" text-anchor="middle" class="tick">0</text><text x="225.0" y="360" text-anchor="middle" class="tick">4,000</text><text x="360.0" y="360" text-anchor="middle" class="tick">8,000</text><text x="495.0" y="360" text-anchor="middle" class="tick">12,000</text><line x1="90" x2="495" y1="330.0" y2="330.0" class="axis"/><text x="292" y="392" text-anchor="middle" class="lab">1人あたり広告費（円）</text><text x="4" y="34" text-anchor="start" class="lab">1人あたりの儲け（円）</text><path d="M90.0,60.0 L93.4,62.2 L96.8,64.5 L100.1,66.8 L103.5,69.0 L106.9,71.2 L110.2,73.5 L113.6,75.8 L117.0,78.0 L120.4,80.2 L123.8,82.5 L127.1,84.8 L130.5,87.0 L133.9,89.2 L137.2,91.5 L140.6,93.8 L144.0,96.0 L147.4,98.2 L150.8,100.5 L154.1,102.8 L157.5,105.0 L160.9,107.2 L164.2,109.5 L167.6,111.8 L171.0,114.0 L174.4,116.2 L177.8,118.5 L181.1,120.8 L184.5,123.0 L187.9,125.2 L191.2,127.5 L194.6,129.8 L198.0,132.0 L201.4,134.2 L204.8,136.5 L208.1,138.8 L211.5,141.0 L214.9,143.2 L218.2,145.5 L221.6,147.8 L225.0,150.0 L228.4,152.2 L231.8,154.5 L235.1,156.8 L238.5,159.0 L241.9,161.2 L245.2,163.5 L248.6,165.8 L252.0,168.0 L255.4,170.2 L258.8,172.5 L262.1,174.8 L265.5,177.0 L268.9,179.2 L272.2,181.5 L275.6,183.8 L279.0,186.0 L282.4,188.2 L285.8,190.5 L289.1,192.8 L292.5,195.0 L295.9,197.2 L299.2,199.5 L302.6,201.8 L306.0,204.0 L309.4,206.2 L312.8,208.5 L316.1,210.8 L319.5,213.0 L322.9,215.2 L326.2,217.5 L329.6,219.8 L333.0,222.0 L336.4,224.2 L339.8,226.5 L343.1,228.8 L346.5,231.0 L349.9,233.2 L353.2,235.5 L356.6,237.8 L360.0,240.0 L363.4,242.2 L366.8,244.5 L370.1,246.8 L373.5,249.0 L376.9,251.2 L380.2,253.5 L383.6,255.8 L387.0,258.0 L390.4,260.2 L393.8,262.5 L397.1,264.8 L400.5,267.0 L403.9,269.2 L407.2,271.5 L410.6,273.8 L414.0,276.0 L417.4,278.2 L420.8,280.5 L424.1,282.8 L427.5,285.0 L430.9,287.2 L434.2,289.5 L437.6,291.8 L441.0,294.0 L444.4,296.2 L447.8,298.5 L451.1,300.8 L454.5,303.0 L457.9,305.2 L461.2,307.5 L464.6,309.8 L468.0,312.0 L471.4,314.2 L474.8,316.5 L478.1,318.8 L481.5,321.0 L484.9,323.2 L488.2,325.5 L491.6,327.8 L495.0,330.0" fill="none" stroke="var(--s2)" stroke-width="3" stroke-linejoin="round"/><text x="218.1" y="128.8" text-anchor="start" class="ann">1人あたりの儲け ↓</text></svg></div>
+  <p class="note">左：広告費を上げると客は増える。右：その分、1人あたりの儲け（LTV − 広告費）は減る。</p>
+</section>
+
+<section class="slide" data-ch="4" data-title="利益逓減の法則">
+  <h2>綱引きの結果、「利益の山」ができる</h2>
+  <svg viewBox="0 0 1100 470" role="img" aria-label="利益の山のグラフ" class="chart"><line x1="90" x2="1070" y1="400.0" y2="400.0" class="grid"/><text x="80" y="407.0" text-anchor="end" class="tick">0</text><line x1="90" x2="1070" y1="324.4" y2="324.4" class="grid"/><text x="80" y="331.4" text-anchor="end" class="tick">10</text><line x1="90" x2="1070" y1="248.9" y2="248.9" class="grid"/><text x="80" y="255.9" text-anchor="end" class="tick">20</text><line x1="90" x2="1070" y1="173.3" y2="173.3" class="grid"/><text x="80" y="180.3" text-anchor="end" class="tick">30</text><line x1="90" x2="1070" y1="97.8" y2="97.8" class="grid"/><text x="80" y="104.8" text-anchor="end" class="tick">40</text><text x="90.0" y="430" text-anchor="middle" class="tick">0</text><text x="253.3" y="430" text-anchor="middle" class="tick">2,000</text><text x="416.7" y="430" text-anchor="middle" class="tick">4,000</text><text x="580.0" y="430" text-anchor="middle" class="tick">6,000</text><text x="743.3" y="430" text-anchor="middle" class="tick">8,000</text><text x="906.7" y="430" text-anchor="middle" class="tick">10,000</text><text x="1070.0" y="430" text-anchor="middle" class="tick">12,000</text><line x1="90" x2="1070" y1="400.0" y2="400.0" class="axis"/><text x="580" y="462" text-anchor="middle" class="lab">お客さん1人を呼ぶのにかける広告費（円）</text><text x="4" y="34" text-anchor="start" class="lab">月の平均利益（万円）</text><path d="M90.0,396.2 L98.2,382.3 L106.3,368.8 L114.5,355.7 L122.7,343.0 L130.8,330.7 L139.0,318.7 L147.2,307.2 L155.3,296.0 L163.5,285.2 L171.7,274.8 L179.8,264.7 L188.0,254.9 L196.2,245.5 L204.3,236.4 L212.5,227.7 L220.7,219.3 L228.8,211.2 L237.0,203.4 L245.2,196.0 L253.3,188.8 L261.5,182.0 L269.7,175.4 L277.8,169.1 L286.0,163.1 L294.2,157.4 L302.3,152.0 L310.5,146.8 L318.7,141.9 L326.8,137.3 L335.0,132.9 L343.2,128.8 L351.3,124.9 L359.5,121.3 L367.7,117.9 L375.8,114.7 L384.0,111.8 L392.2,109.1 L400.3,106.6 L408.5,104.4 L416.7,102.3 L424.8,100.5 L433.0,98.9 L441.2,97.5 L449.3,96.3 L457.5,95.3 L465.7,94.5 L473.8,93.8 L482.0,93.4 L490.2,93.2 L498.3,93.1 L506.5,93.2 L514.7,93.5 L522.8,94.0 L531.0,94.6 L539.2,95.4 L547.3,96.4 L555.5,97.5 L563.7,98.8 L571.8,100.2 L580.0,101.8 L588.2,103.5 L596.3,105.4 L604.5,107.5 L612.7,109.6 L620.8,111.9 L629.0,114.4 L637.2,117.0 L645.3,119.7 L653.5,122.6 L661.7,125.5 L669.8,128.6 L678.0,131.9 L686.2,135.2 L694.3,138.7 L702.5,142.3 L710.7,146.0 L718.8,149.8 L727.0,153.7 L735.2,157.7 L743.3,161.9 L751.5,166.1 L759.7,170.5 L767.8,174.9 L776.0,179.5 L784.2,184.1 L792.3,188.9 L800.5,193.7 L808.7,198.6 L816.8,203.6 L825.0,208.7 L833.2,213.9 L841.3,219.2 L849.5,224.6 L857.7,230.0 L865.8,235.6 L874.0,241.2 L882.2,246.9 L890.3,252.6 L898.5,258.5 L906.7,264.4 L914.8,270.4 L923.0,276.4 L931.2,282.5 L939.3,288.7 L947.5,295.0 L955.7,301.3 L963.8,307.7 L972.0,314.2 L980.2,320.7 L988.3,327.3 L996.5,333.9 L1004.7,340.6 L1012.8,347.4 L1021.0,354.2 L1029.2,361.1 L1037.3,368.0 L1045.5,375.0 L1053.7,382.0 L1061.8,389.1 L1070.0,396.2" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round"/><circle cx="90.0" cy="396.2" r="8" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>0円 → 0.5万円</title></circle><text x="98.0" y="378.2" text-anchor="start" class="ann">0円：0.5万円</text><circle cx="335.0" cy="132.9" r="8" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>3,000円 → 35.3万円</title></circle><text x="335.0" y="114.9" text-anchor="middle" class="ann"> 3,000円：35万円</text><circle cx="498.3" cy="93.1" r="8" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>5,000円 → 40.6万円</title></circle><text x="498.3" y="75.1" text-anchor="middle" class="ann">頂上 5,000円：41万円</text><circle cx="1070.0" cy="396.2" r="8" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>12,000円 → 0.5万円</title></circle><text x="1070.0" y="378.2" text-anchor="end" class="ann"> 12,000円：0万円</text></svg>
+  <p class="note">利益 ＝ 客の数 × 1人あたりの儲け ＋ 常連さんの分 − 固定費。左端は広告ゼロ、右端は広告費がLTVと同じで儲けゼロ。</p>
+</section>
+
+<section class="slide center" data-ch="4" data-title="利益逓減の法則">
+  <div class="ichigen">広告費を増やすと客は増えるが、1人あたりの儲けは減る。その綱引きで「利益の山」ができる。</div>
+</section>
+
+<section class="slide" data-ch="4" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>広告費を増やすと客は増えるのに、なぜ利益が減り始めるの？</li>
+    <li>「利益の山」は、何と何の綱引きでできている？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="4" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">最後に増えた1人を呼ぶ値段が、その人のLTVを超えるから。</span>呼ぶほど損になる。</li>
+    <li><span class="ans">「客の数」と「1人あたりの儲け」。</span></li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第5章 微分と最適化 -->
+<section class="slide" data-ch="5" data-title="山の頂上を探す">
+  <h2>第5章　山の頂上を探す ― 微分と最適化</h2>
+  <div class="bridge">広告費を変えると、利益は山の形になると分かった。<br>では、<b>その頂上はどこか？</b></div>
+</section>
+
+<section class="slide" data-ch="5" data-title="山の頂上を探す">
+  <h2>微分は、坂の傾きを測る道具</h2>
+  <svg viewBox="0 0 1100 470" role="img" aria-label="利益の山のグラフ" class="chart"><line x1="90" x2="1070" y1="400.0" y2="400.0" class="grid"/><text x="80" y="407.0" text-anchor="end" class="tick">0</text><line x1="90" x2="1070" y1="324.4" y2="324.4" class="grid"/><text x="80" y="331.4" text-anchor="end" class="tick">10</text><line x1="90" x2="1070" y1="248.9" y2="248.9" class="grid"/><text x="80" y="255.9" text-anchor="end" class="tick">20</text><line x1="90" x2="1070" y1="173.3" y2="173.3" class="grid"/><text x="80" y="180.3" text-anchor="end" class="tick">30</text><line x1="90" x2="1070" y1="97.8" y2="97.8" class="grid"/><text x="80" y="104.8" text-anchor="end" class="tick">40</text><text x="90.0" y="430" text-anchor="middle" class="tick">0</text><text x="253.3" y="430" text-anchor="middle" class="tick">2,000</text><text x="416.7" y="430" text-anchor="middle" class="tick">4,000</text><text x="580.0" y="430" text-anchor="middle" class="tick">6,000</text><text x="743.3" y="430" text-anchor="middle" class="tick">8,000</text><text x="906.7" y="430" text-anchor="middle" class="tick">10,000</text><text x="1070.0" y="430" text-anchor="middle" class="tick">12,000</text><line x1="90" x2="1070" y1="400.0" y2="400.0" class="axis"/><text x="580" y="462" text-anchor="middle" class="lab">お客さん1人を呼ぶのにかける広告費（円）</text><text x="4" y="34" text-anchor="start" class="lab">月の平均利益（万円）</text><path d="M90.0,396.2 L98.2,382.3 L106.3,368.8 L114.5,355.7 L122.7,343.0 L130.8,330.7 L139.0,318.7 L147.2,307.2 L155.3,296.0 L163.5,285.2 L171.7,274.8 L179.8,264.7 L188.0,254.9 L196.2,245.5 L204.3,236.4 L212.5,227.7 L220.7,219.3 L228.8,211.2 L237.0,203.4 L245.2,196.0 L253.3,188.8 L261.5,182.0 L269.7,175.4 L277.8,169.1 L286.0,163.1 L294.2,157.4 L302.3,152.0 L310.5,146.8 L318.7,141.9 L326.8,137.3 L335.0,132.9 L343.2,128.8 L351.3,124.9 L359.5,121.3 L367.7,117.9 L375.8,114.7 L384.0,111.8 L392.2,109.1 L400.3,106.6 L408.5,104.4 L416.7,102.3 L424.8,100.5 L433.0,98.9 L441.2,97.5 L449.3,96.3 L457.5,95.3 L465.7,94.5 L473.8,93.8 L482.0,93.4 L490.2,93.2 L498.3,93.1 L506.5,93.2 L514.7,93.5 L522.8,94.0 L531.0,94.6 L539.2,95.4 L547.3,96.4 L555.5,97.5 L563.7,98.8 L571.8,100.2 L580.0,101.8 L588.2,103.5 L596.3,105.4 L604.5,107.5 L612.7,109.6 L620.8,111.9 L629.0,114.4 L637.2,117.0 L645.3,119.7 L653.5,122.6 L661.7,125.5 L669.8,128.6 L678.0,131.9 L686.2,135.2 L694.3,138.7 L702.5,142.3 L710.7,146.0 L718.8,149.8 L727.0,153.7 L735.2,157.7 L743.3,161.9 L751.5,166.1 L759.7,170.5 L767.8,174.9 L776.0,179.5 L784.2,184.1 L792.3,188.9 L800.5,193.7 L808.7,198.6 L816.8,203.6 L825.0,208.7 L833.2,213.9 L841.3,219.2 L849.5,224.6 L857.7,230.0 L865.8,235.6 L874.0,241.2 L882.2,246.9 L890.3,252.6 L898.5,258.5 L906.7,264.4 L914.8,270.4 L923.0,276.4 L931.2,282.5 L939.3,288.7 L947.5,295.0 L955.7,301.3 L963.8,307.7 L972.0,314.2 L980.2,320.7 L988.3,327.3 L996.5,333.9 L1004.7,340.6 L1012.8,347.4 L1021.0,354.2 L1029.2,361.1 L1037.3,368.0 L1045.5,375.0 L1053.7,382.0 L1061.8,389.1 L1070.0,396.2" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round"/><path d="M147.2,279.9 L359.5,97.7" fill="none" stroke="var(--crit)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 6"/><circle cx="253.3" cy="188.8" r="8" fill="var(--crit)" stroke="var(--bg)" stroke-width="2"></circle><text x="277.3" y="232.8" text-anchor="start" class="ann">登り坂：進めば上がる</text><path d="M392.2,92.8 L604.5,93.4" fill="none" stroke="var(--crit)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 6"/><circle cx="498.3" cy="93.1" r="8" fill="var(--crit)" stroke="var(--bg)" stroke-width="2"></circle><text x="498.3" y="71.1" text-anchor="middle" class="ann">頂上：平ら（傾きゼロ）</text><path d="M637.2,107.4 L849.5,216.4" fill="none" stroke="var(--crit)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 6"/><circle cx="743.3" cy="161.9" r="8" fill="var(--crit)" stroke="var(--bg)" stroke-width="2"></circle><text x="719.3" y="205.9" text-anchor="end" class="ann">下り坂：進むと下がる</text></svg>
+  <p class="note"><span class="term">微分<small>（びぶん：その場所の坂が、どれくらい登りか下りかを測ること）</small></span></p>
+</section>
+
+<section class="slide" data-ch="5" data-title="山の頂上を探す">
+  <h2>頂上では、坂の傾きがゼロになる</h2>
+  <p class="big">みちお亭の頂上：1人あたり5,000円 → 月41万円</p>
+  <p class="box">言いかえると、頂上は<br><b>「最後に増えた1人の値段」＝「その人のLTV（12,000円）」</b>になる所。<br>第2章と第4章の話が、ここで一つになる。</p>
+  <p><span class="term">最適化<small>（一番よい点を探すこと）</small></span>とは、この頂上探しのこと。</p>
+</section>
+
+<section class="slide" data-ch="5" data-title="山の頂上を探す">
+  <h2>実務の壁：山の地図は、最初からは渡されない</h2>
+  <ul>
+    <li>教科書では、山の形（数式）が最初から書いてある</li>
+    <li>現実の店では、<b>データから山の形を推し量る</b>ところから始まる</li>
+    <li>この推し量る作業（統計）が、実は一番むずかしい</li>
+  </ul>
+  <p class="box">ケアマネジメントでも、プランを書くより、<br>アセスメント（情報を集めて状態を見立てること）のほうが難しいのと同じ。</p>
+</section>
+
+<section class="slide" data-ch="5" data-title="山の頂上を探す">
+  <h2>微分しなくても、全部の地点を測れば頂上は見つかる</h2>
+  <svg viewBox="0 0 1100 470" role="img" aria-label="利益の山のグラフ" class="chart"><line x1="90" x2="1070" y1="400.0" y2="400.0" class="grid"/><text x="80" y="407.0" text-anchor="end" class="tick">0</text><line x1="90" x2="1070" y1="324.4" y2="324.4" class="grid"/><text x="80" y="331.4" text-anchor="end" class="tick">10</text><line x1="90" x2="1070" y1="248.9" y2="248.9" class="grid"/><text x="80" y="255.9" text-anchor="end" class="tick">20</text><line x1="90" x2="1070" y1="173.3" y2="173.3" class="grid"/><text x="80" y="180.3" text-anchor="end" class="tick">30</text><line x1="90" x2="1070" y1="97.8" y2="97.8" class="grid"/><text x="80" y="104.8" text-anchor="end" class="tick">40</text><text x="90.0" y="430" text-anchor="middle" class="tick">0</text><text x="253.3" y="430" text-anchor="middle" class="tick">2,000</text><text x="416.7" y="430" text-anchor="middle" class="tick">4,000</text><text x="580.0" y="430" text-anchor="middle" class="tick">6,000</text><text x="743.3" y="430" text-anchor="middle" class="tick">8,000</text><text x="906.7" y="430" text-anchor="middle" class="tick">10,000</text><text x="1070.0" y="430" text-anchor="middle" class="tick">12,000</text><line x1="90" x2="1070" y1="400.0" y2="400.0" class="axis"/><text x="580" y="462" text-anchor="middle" class="lab">お客さん1人を呼ぶのにかける広告費（円）</text><text x="4" y="34" text-anchor="start" class="lab">月の平均利益（万円）</text><path d="M90.0,396.2 L98.2,382.3 L106.3,368.8 L114.5,355.7 L122.7,343.0 L130.8,330.7 L139.0,318.7 L147.2,307.2 L155.3,296.0 L163.5,285.2 L171.7,274.8 L179.8,264.7 L188.0,254.9 L196.2,245.5 L204.3,236.4 L212.5,227.7 L220.7,219.3 L228.8,211.2 L237.0,203.4 L245.2,196.0 L253.3,188.8 L261.5,182.0 L269.7,175.4 L277.8,169.1 L286.0,163.1 L294.2,157.4 L302.3,152.0 L310.5,146.8 L318.7,141.9 L326.8,137.3 L335.0,132.9 L343.2,128.8 L351.3,124.9 L359.5,121.3 L367.7,117.9 L375.8,114.7 L384.0,111.8 L392.2,109.1 L400.3,106.6 L408.5,104.4 L416.7,102.3 L424.8,100.5 L433.0,98.9 L441.2,97.5 L449.3,96.3 L457.5,95.3 L465.7,94.5 L473.8,93.8 L482.0,93.4 L490.2,93.2 L498.3,93.1 L506.5,93.2 L514.7,93.5 L522.8,94.0 L531.0,94.6 L539.2,95.4 L547.3,96.4 L555.5,97.5 L563.7,98.8 L571.8,100.2 L580.0,101.8 L588.2,103.5 L596.3,105.4 L604.5,107.5 L612.7,109.6 L620.8,111.9 L629.0,114.4 L637.2,117.0 L645.3,119.7 L653.5,122.6 L661.7,125.5 L669.8,128.6 L678.0,131.9 L686.2,135.2 L694.3,138.7 L702.5,142.3 L710.7,146.0 L718.8,149.8 L727.0,153.7 L735.2,157.7 L743.3,161.9 L751.5,166.1 L759.7,170.5 L767.8,174.9 L776.0,179.5 L784.2,184.1 L792.3,188.9 L800.5,193.7 L808.7,198.6 L816.8,203.6 L825.0,208.7 L833.2,213.9 L841.3,219.2 L849.5,224.6 L857.7,230.0 L865.8,235.6 L874.0,241.2 L882.2,246.9 L890.3,252.6 L898.5,258.5 L906.7,264.4 L914.8,270.4 L923.0,276.4 L931.2,282.5 L939.3,288.7 L947.5,295.0 L955.7,301.3 L963.8,307.7 L972.0,314.2 L980.2,320.7 L988.3,327.3 L996.5,333.9 L1004.7,340.6 L1012.8,347.4 L1021.0,354.2 L1029.2,361.1 L1037.3,368.0 L1045.5,375.0 L1053.7,382.0 L1061.8,389.1 L1070.0,396.2" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round"/><circle cx="90.0" cy="396.2" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>0円 → 0.5万円</title></circle><circle cx="130.8" cy="330.7" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>500円 → 9.2万円</title></circle><circle cx="171.7" cy="274.8" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>1,000円 → 16.6万円</title></circle><circle cx="212.5" cy="227.7" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>1,500円 → 22.8万円</title></circle><circle cx="253.3" cy="188.8" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>2,000円 → 27.9万円</title></circle><circle cx="294.2" cy="157.4" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>2,500円 → 32.1万円</title></circle><circle cx="335.0" cy="132.9" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>3,000円 → 35.3万円</title></circle><circle cx="375.8" cy="114.7" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>3,500円 → 37.8万円</title></circle><circle cx="416.7" cy="102.3" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>4,000円 → 39.4万円</title></circle><circle cx="457.5" cy="95.3" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>4,500円 → 40.3万円</title></circle><circle cx="498.3" cy="93.1" r="9" fill="var(--crit)" stroke="var(--bg)" stroke-width="2"><title>5,000円 → 40.6万円</title></circle><circle cx="539.2" cy="95.4" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>5,500円 → 40.3万円</title></circle><circle cx="580.0" cy="101.8" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>6,000円 → 39.5万円</title></circle><circle cx="620.8" cy="111.9" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>6,500円 → 38.1万円</title></circle><circle cx="661.7" cy="125.5" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>7,000円 → 36.3万円</title></circle><circle cx="702.5" cy="142.3" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>7,500円 → 34.1万円</title></circle><circle cx="743.3" cy="161.9" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>8,000円 → 31.5万円</title></circle><circle cx="784.2" cy="184.1" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>8,500円 → 28.6万円</title></circle><circle cx="825.0" cy="208.7" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>9,000円 → 25.3万円</title></circle><circle cx="865.8" cy="235.6" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>9,500円 → 21.8万円</title></circle><circle cx="906.7" cy="264.4" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>10,000円 → 18.0万円</title></circle><circle cx="947.5" cy="295.0" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>10,500円 → 13.9万円</title></circle><circle cx="988.3" cy="327.3" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>11,000円 → 9.6万円</title></circle><circle cx="1029.2" cy="361.1" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>11,500円 → 5.2万円</title></circle><circle cx="1070.0" cy="396.2" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>12,000円 → 0.5万円</title></circle><text x="498.3" y="71.1" text-anchor="middle" class="ann">一番高い点 5,000円</text></svg>
+  <p class="note"><span class="term">グリッドサーチ<small>（100円ずつ広告費を変えて利益を計算し、一番高い所を選ぶ方法）</small></span>。0〜12,000円を121か所調べた（図は500円おき）。</p>
+</section>
+
+<section class="slide" data-ch="5" data-title="山の頂上を探す">
+  <h2>（参考）数式で書くと</h2>
+  <p>言葉でいえば：「客が増える効果」と「1人あたりが薄くなる効果」が、ちょうど釣り合う所が頂上。</p>
+  <div class="formula">
+    P(x) ＝ N(x) × (L − x)　　…　x：1人あたり広告費、N(x)：新しいお客さんの数、L：LTV<br>
+    P′(x) ＝ N′(x) × (L − x) − N(x) ＝ 0　となる x が頂上
+  </div>
+  <p class="note" style="margin-top:16px">体験用：python/01_grid_search.py</p>
+</section>
+
+<section class="slide center" data-ch="5" data-title="山の頂上を探す">
+  <div class="ichigen">頂上は坂の傾きがゼロの所。微分を使わなくても、全部の地点を測れば見つかる。</div>
+</section>
+
+<section class="slide" data-ch="5" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>山の頂上で、坂の傾きはいくつ？</li>
+    <li>数式がなくても頂上を探せる方法の名前は？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="5" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">ゼロ。</span>登りでも下りでもない、平らな所。</li>
+    <li><span class="ans">グリッドサーチ。</span>全部の地点で高さを測って、一番高い所を選ぶ。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第6章 平均の罠 -->
+<section class="slide" data-ch="6" data-title="平均の罠">
+  <h2>第6章　平均の罠 ― 頂上の近くには崖がある</h2>
+  <div class="bridge">頂上は1人あたり5,000円、月41万円だと分かった。<br>でも、<b>毎月きっちり41万円になるのか？</b></div>
+</section>
+
+<section class="slide" data-ch="6" data-title="平均の罠">
+  <h2>平均は「100か月をならしたら」の数字</h2>
+  <ul>
+    <li>雨が続く月、近くでイベントがある月、広告が当たる月、外れる月</li>
+    <li>みちお亭では、広告で来る人の数が、月ごとに±40%ほどぶれると仮定する</li>
+  </ul>
+  <p class="box">「平均41万円」は、当たり月と外れ月を<b>ならした</b>数字。<br>実際の1か月は、平均どおりにはならない。</p>
+</section>
+
+<section class="slide" data-ch="6" data-title="平均の罠">
+  <h2>モンテカルロ法：「起こりうる月」をたくさん作って数える</h2>
+  <p><span class="term">モンテカルロ法<small>（サイコロを何千回も振って、起こりうる月を作り、起こりやすさを数える方法）</small></span></p>
+  <p class="box">天気予報の「降水確率30%」と同じ考え方。<br>「同じような日が100回あったら、30回は雨」。</p>
+</section>
+
+<section class="slide" data-ch="6" data-title="平均の罠">
+  <h2>1,000か月ぶん作ってみると</h2>
+  <div class="two"><svg viewBox="0 0 540 400" role="img" aria-label="広告3000円の月の利益の分布" class="chart"><line x1="70" x2="520" y1="330.0" y2="330.0" class="grid"/><text x="60" y="337.0" text-anchor="end" class="tick">0</text><line x1="70" x2="520" y1="226.2" y2="226.2" class="grid"/><text x="60" y="233.2" text-anchor="end" class="tick">100</text><line x1="70" x2="520" y1="122.3" y2="122.3" class="grid"/><text x="60" y="129.3" text-anchor="end" class="tick">200</text><text x="70.0" y="360" text-anchor="middle" class="tick">-40</text><text x="182.5" y="360" text-anchor="middle" class="tick">0</text><text x="295.0" y="360" text-anchor="middle" class="tick">40</text><text x="407.5" y="360" text-anchor="middle" class="tick">80</text><text x="520.0" y="360" text-anchor="middle" class="tick">120</text><line x1="70" x2="520" y1="330.0" y2="330.0" class="axis"/><text x="295" y="392" text-anchor="middle" class="lab">その月の利益（万円）</text><text x="4" y="34" text-anchor="start" class="lab">月の数</text><rect x="93.5" y="329.0" width="20.5" height="1.0" rx="3" fill="var(--crit)"><title>-32〜-24万円：1か月</title></rect><rect x="116.0" y="323.8" width="20.5" height="6.2" rx="3" fill="var(--crit)"><title>-24〜-16万円：6か月</title></rect><rect x="138.5" y="325.8" width="20.5" height="4.2" rx="3" fill="var(--crit)"><title>-16〜-8万円：4か月</title></rect><rect x="161.0" y="307.2" width="20.5" height="22.8" rx="3" fill="var(--crit)"><title>-8〜0万円：22か月</title></rect><rect x="183.5" y="288.5" width="20.5" height="41.5" rx="3" fill="var(--s1)"><title>0〜8万円：40か月</title></rect><rect x="206.0" y="254.2" width="20.5" height="75.8" rx="3" fill="var(--s1)"><title>8〜16万円：73か月</title></rect><rect x="228.5" y="206.4" width="20.5" height="123.6" rx="3" fill="var(--s1)"><title>16〜24万円：119か月</title></rect><rect x="251.0" y="190.8" width="20.5" height="139.2" rx="3" fill="var(--s1)"><title>24〜32万円：134か月</title></rect><rect x="273.5" y="144.1" width="20.5" height="185.9" rx="3" fill="var(--s1)"><title>32〜40万円：179か月</title></rect><rect x="296.0" y="175.3" width="20.5" height="154.7" rx="3" fill="var(--s1)"><title>40〜48万円：149か月</title></rect><rect x="318.5" y="197.1" width="20.5" height="132.9" rx="3" fill="var(--s1)"><title>48〜56万円：128か月</title></rect><rect x="341.0" y="250.0" width="20.5" height="80.0" rx="3" fill="var(--s1)"><title>56〜64万円：77か月</title></rect><rect x="363.5" y="288.5" width="20.5" height="41.5" rx="3" fill="var(--s1)"><title>64〜72万円：40か月</title></rect><rect x="386.0" y="311.3" width="20.5" height="18.7" rx="3" fill="var(--s1)"><title>72〜80万円：18か月</title></rect><rect x="408.5" y="322.7" width="20.5" height="7.3" rx="3" fill="var(--s1)"><title>80〜88万円：7か月</title></rect><rect x="431.0" y="327.9" width="20.5" height="2.1" rx="3" fill="var(--s1)"><title>88〜96万円：2か月</title></rect><rect x="453.5" y="329.0" width="20.5" height="1.0" rx="3" fill="var(--s1)"><title>96〜104万円：1か月</title></rect><line x1="182.5" x2="182.5" y1="60" y2="330.0" stroke="var(--crit)" stroke-width="2" stroke-dasharray="6 5"/><text x="174.5" y="80" text-anchor="end" class="ann crit">赤字</text><text x="520" y="80" text-anchor="end" class="ann">広告 3,000円の1,000か月</text></svg><svg viewBox="0 0 540 400" role="img" aria-label="広告5000円の月の利益の分布" class="chart"><line x1="70" x2="520" y1="330.0" y2="330.0" class="grid"/><text x="60" y="337.0" text-anchor="end" class="tick">0</text><line x1="70" x2="520" y1="226.2" y2="226.2" class="grid"/><text x="60" y="233.2" text-anchor="end" class="tick">100</text><line x1="70" x2="520" y1="122.3" y2="122.3" class="grid"/><text x="60" y="129.3" text-anchor="end" class="tick">200</text><text x="70.0" y="360" text-anchor="middle" class="tick">-40</text><text x="182.5" y="360" text-anchor="middle" class="tick">0</text><text x="295.0" y="360" text-anchor="middle" class="tick">40</text><text x="407.5" y="360" text-anchor="middle" class="tick">80</text><text x="520.0" y="360" text-anchor="middle" class="tick">120</text><line x1="70" x2="520" y1="330.0" y2="330.0" class="axis"/><text x="295" y="392" text-anchor="middle" class="lab">その月の利益（万円）</text><text x="4" y="34" text-anchor="start" class="lab">月の数</text><rect x="71.0" y="324.8" width="20.5" height="5.2" rx="3" fill="var(--crit)"><title>-40〜-32万円：5か月</title></rect><rect x="93.5" y="324.8" width="20.5" height="5.2" rx="3" fill="var(--crit)"><title>-32〜-24万円：5か月</title></rect><rect x="116.0" y="311.3" width="20.5" height="18.7" rx="3" fill="var(--crit)"><title>-24〜-16万円：18か月</title></rect><rect x="138.5" y="306.1" width="20.5" height="23.9" rx="3" fill="var(--crit)"><title>-16〜-8万円：23か月</title></rect><rect x="161.0" y="300.9" width="20.5" height="29.1" rx="3" fill="var(--crit)"><title>-8〜0万円：28か月</title></rect><rect x="183.5" y="271.8" width="20.5" height="58.2" rx="3" fill="var(--s1)"><title>0〜8万円：56か月</title></rect><rect x="206.0" y="262.5" width="20.5" height="67.5" rx="3" fill="var(--s1)"><title>8〜16万円：65か月</title></rect><rect x="228.5" y="241.7" width="20.5" height="88.3" rx="3" fill="var(--s1)"><title>16〜24万円：85か月</title></rect><rect x="251.0" y="240.7" width="20.5" height="89.3" rx="3" fill="var(--s1)"><title>24〜32万円：86か月</title></rect><rect x="273.5" y="214.7" width="20.5" height="115.3" rx="3" fill="var(--s1)"><title>32〜40万円：111か月</title></rect><rect x="296.0" y="219.9" width="20.5" height="110.1" rx="3" fill="var(--s1)"><title>40〜48万円：106か月</title></rect><rect x="318.5" y="219.9" width="20.5" height="110.1" rx="3" fill="var(--s1)"><title>48〜56万円：106か月</title></rect><rect x="341.0" y="232.4" width="20.5" height="97.6" rx="3" fill="var(--s1)"><title>56〜64万円：94か月</title></rect><rect x="363.5" y="241.7" width="20.5" height="88.3" rx="3" fill="var(--s1)"><title>64〜72万円：85か月</title></rect><rect x="386.0" y="285.3" width="20.5" height="44.7" rx="3" fill="var(--s1)"><title>72〜80万円：43か月</title></rect><rect x="408.5" y="295.7" width="20.5" height="34.3" rx="3" fill="var(--s1)"><title>80〜88万円：33か月</title></rect><rect x="431.0" y="309.2" width="20.5" height="20.8" rx="3" fill="var(--s1)"><title>88〜96万円：20か月</title></rect><rect x="453.5" y="308.2" width="20.5" height="21.8" rx="3" fill="var(--s1)"><title>96〜104万円：21か月</title></rect><rect x="476.0" y="324.8" width="20.5" height="5.2" rx="3" fill="var(--s1)"><title>104〜112万円：5か月</title></rect><rect x="498.5" y="324.8" width="20.5" height="5.2" rx="3" fill="var(--s1)"><title>112〜120万円：5か月</title></rect><line x1="182.5" x2="182.5" y1="60" y2="330.0" stroke="var(--crit)" stroke-width="2" stroke-dasharray="6 5"/><text x="174.5" y="80" text-anchor="end" class="ann crit">赤字</text><text x="520" y="80" text-anchor="end" class="ann">広告 5,000円の1,000か月</text></svg></div>
+  <p class="note">左：1人あたり3,000円。右：頂上の5,000円。赤い棒が赤字月（店の利益がマイナスの月）。</p>
+</section>
+
+<section class="slide" data-ch="6" data-title="平均の罠">
+  <h2>平均は15%しか増えないのに、赤字月は2.4倍</h2>
+  <table>
+    <tr><th>1人あたり広告費</th><th class="r">平均の利益</th><th class="r">赤字月の確率</th></tr>
+    <tr><td>3,000円</td><td class="r">35万円</td><td class="r">3.0%</td></tr>
+    <tr><td>4,000円</td><td class="r">39万円</td><td class="r">4.7%</td></tr>
+    <tr class="hl"><td>5,000円（頂上）</td><td class="r">41万円</td><td class="r"><span class="mark">7.1%</span></td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="6" data-title="平均の罠">
+  <h2>外れ月でも、広告費は出ていく</h2>
+  <div class="cols">
+    <div class="card"><h3>3,000円のとき</h3><p>月の広告費 11.6万円<br>1人あたりの儲け 9,000円</p></div>
+    <div class="card"><h3>5,000円のとき</h3><p>月の広告費 <span class="mark">28.7万円</span><br>1人あたりの儲け <span class="mark">7,000円</span></p></div>
+  </div>
+  <p style="margin-top:20px">先に払うお金が大きく、1人あたりの儲けは薄い。<br>だから<b>客が来なかった月に、痛みが大きい</b>。</p>
+</section>
+
+<section class="slide center" data-ch="6" data-title="平均の罠">
+  <div class="ichigen">平均で一番高い所は、外れた月に一番痛い所でもある。</div>
+</section>
+
+<section class="slide" data-ch="6" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>「平均41万円」の計算なのに、赤字の月が出た。計算が間違っている？</li>
+    <li>モンテカルロ法を一言でいうと？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="6" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">間違っていない。</span>平均は当たり月と外れ月をならした数字。外れ月は必ずある。</li>
+    <li><span class="ans">起こりうる月をたくさん作って、起こりやすさを数える方法。</span></li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第7章 無収入耐性 -->
+<section class="slide" data-ch="7" data-title="無収入耐性">
+  <h2>第7章　無収入耐性 ― 崖までの距離は店ごとに違う</h2>
+  <div class="bridge">外れ月は必ず来る。<br>では、その痛みに、<b>店は何か月耐えられるか？</b></div>
+</section>
+
+<section class="slide" data-ch="7" data-title="無収入耐性">
+  <h2>みちお亭は、売上ゼロなら約1.7か月で尽きる</h2>
+  <p><span class="term">無収入耐性<small>（売上がゼロになっても、手元のお金で何か月もつか）</small></span></p>
+  <p class="big">蓄え150万円 ÷（固定費60万円 ＋ 生活費30万円）＝ 約1.7か月</p>
+  <p>蓄えが底をつく所が<b>崖</b>。同じ赤字でも、蓄え300万円の店と50万円の店では意味が違う。</p>
+</section>
+
+<section class="slide" data-ch="7" data-title="無収入耐性">
+  <h2>見るべきは「回数」より「1回の深さ」</h2>
+  <table>
+    <tr><th>1人あたり広告費</th><th class="r">蓄えが減る月の割合</th><th class="r">減る月の平均の減り方</th></tr>
+    <tr><td>3,000円</td><td class="r">39%</td><td class="r">13万円</td></tr>
+    <tr class="hl"><td>5,000円（頂上）</td><td class="r">35%</td><td class="r"><span class="mark">19万円</span></td></tr>
+  </table>
+  <p class="note" style="margin-top:12px">「蓄えが減る月」＝店の利益が生活費30万円に届かない月。頂上のほうが回数は少ないのに、1回が深い。<br>深い月が続けて来ると、崖に届く。</p>
+</section>
+
+<section class="slide" data-ch="7" data-title="無収入耐性">
+  <h2>1年以内に崖に落ちる確率は、約7倍</h2>
+  <div class="cols">
+    <div class="card"><h3>3,000円</h3><p class="huge">0.9%</p></div>
+    <div class="card"><h3>5,000円（頂上）</h3><p class="huge mark">6.4%</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">蓄え150万円、毎月の生活費30万円を持ち出し、余った月の残りは使ってしまうと仮定。5万通りの1年を作って数えた。</p>
+</section>
+
+<section class="slide" data-ch="7" data-title="無収入耐性">
+  <h2>問いが変わる</h2>
+  <p class="big sub">「一番儲かる所は？」</p>
+  <p class="big">↓</p>
+  <p class="big">「崖に落ちる確率を5%以下に抑えたうえで、一番儲かる所は？」</p>
+  <p><span class="term">確率制約付き最適化<small>（先に「越えてはいけない線」を引き、その内側で一番よい点を探すこと）</small></span></p>
+</section>
+
+<section class="slide" data-ch="7" data-title="無収入耐性">
+  <h2>安全圏は 1,600〜4,700円</h2>
+  <svg viewBox="0 0 1100 440" role="img" aria-label="資金が尽きる確率のグラフ" class="chart"><rect x="286.0" y="60" width="379.8" height="310.0" fill="var(--safe)"/><line x1="90" x2="1070" y1="370.0" y2="370.0" class="grid"/><text x="80" y="377.0" text-anchor="end" class="tick">0</text><line x1="90" x2="1070" y1="292.5" y2="292.5" class="grid"/><text x="80" y="299.5" text-anchor="end" class="tick">25</text><line x1="90" x2="1070" y1="215.0" y2="215.0" class="grid"/><text x="80" y="222.0" text-anchor="end" class="tick">50</text><line x1="90" x2="1070" y1="137.5" y2="137.5" class="grid"/><text x="80" y="144.5" text-anchor="end" class="tick">75</text><line x1="90" x2="1070" y1="60.0" y2="60.0" class="grid"/><text x="80" y="67.0" text-anchor="end" class="tick">100</text><text x="90.0" y="400" text-anchor="middle" class="tick">0</text><text x="212.5" y="400" text-anchor="middle" class="tick">1,000</text><text x="335.0" y="400" text-anchor="middle" class="tick">2,000</text><text x="457.5" y="400" text-anchor="middle" class="tick">3,000</text><text x="580.0" y="400" text-anchor="middle" class="tick">4,000</text><text x="702.5" y="400" text-anchor="middle" class="tick">5,000</text><text x="825.0" y="400" text-anchor="middle" class="tick">6,000</text><text x="947.5" y="400" text-anchor="middle" class="tick">7,000</text><text x="1070.0" y="400" text-anchor="middle" class="tick">8,000</text><line x1="90" x2="1070" y1="370.0" y2="370.0" class="axis"/><text x="580" y="432" text-anchor="middle" class="lab">お客さん1人を呼ぶのにかける広告費（円）</text><text x="4" y="34" text-anchor="start" class="lab">1年以内に資金が尽きる確率（%）</text><path d="M90.0,60.0 L102.2,60.0 L114.5,60.0 L126.8,60.0 L139.0,60.0 L151.2,60.0 L163.5,60.0 L175.8,60.3 L188.0,66.6 L200.2,98.5 L212.5,158.6 L224.8,224.4 L237.0,278.0 L249.2,314.0 L261.5,336.0 L273.8,348.4 L286.0,355.9 L298.2,360.5 L310.5,363.4 L322.8,364.9 L335.0,365.8 L347.2,366.5 L359.5,367.0 L371.8,367.3 L384.0,367.5 L396.2,367.5 L408.5,367.6 L420.8,367.5 L433.0,367.5 L445.2,367.4 L457.5,367.3 L469.8,367.1 L482.0,367.0 L494.2,366.7 L506.5,366.4 L518.8,366.0 L531.0,365.6 L543.2,365.1 L555.5,364.5 L567.8,363.8 L580.0,363.0 L592.2,362.2 L604.5,361.3 L616.8,360.2 L629.0,359.1 L641.2,358.0 L653.5,356.3 L665.8,354.8 L678.0,353.0 L690.2,351.2 L702.5,349.2 L714.8,347.1 L727.0,344.9 L739.2,342.3 L751.5,339.7 L763.8,336.9 L776.0,333.7 L788.2,330.3 L800.5,326.9 L812.8,322.8 L825.0,318.2 L837.2,313.6 L849.5,308.1 L861.8,303.7 L874.0,298.4 L886.2,292.7 L898.5,287.1 L910.8,281.4 L923.0,274.7 L935.2,268.7 L947.5,262.2 L959.8,255.6 L972.0,249.1 L984.2,242.2 L996.5,235.1 L1008.8,227.9 L1021.0,220.4 L1033.2,213.5 L1045.5,206.6 L1057.8,199.4 L1070.0,191.9" fill="none" stroke="var(--s2)" stroke-width="3" stroke-linejoin="round"/><path d="M90.0,354.5 L1070.0,354.5" fill="none" stroke="var(--crit)" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><text x="1070.0" y="344.5" text-anchor="end" class="ann crit">5%の線</text><text x="475.9" y="184.0" text-anchor="middle" class="ann">安全圏 1,600〜4,700円</text><text x="97.3" y="215.0" text-anchor="start" class="tick">少なすぎ：</text><text x="97.3" y="242.9" text-anchor="start" class="tick">生活費に</text><text x="97.3" y="270.8" text-anchor="start" class="tick">届かない</text><text x="812.8" y="137.5" text-anchor="middle" class="tick">多すぎ：外れ月が深い</text><circle cx="702.5" cy="350.0" r="8" fill="var(--crit)" stroke="var(--bg)" stroke-width="2"><title>頂上5,000円</title></circle><text x="702.5" y="332.0" text-anchor="middle" class="ann">頂上 6.4%</text></svg>
+  <p class="note">頂上（5,000円）は5%の線の外。安全圏の中で一番儲かるのは4,700円（月40.5万円）。体験用：python/02_monte_carlo.py</p>
+</section>
+
+<section class="slide" data-ch="7" data-title="無収入耐性">
+  <h2>ケアマネジメントでいえば</h2>
+  <p class="box">「本人の安全」という線を先に引き、<br>その内側で、できるだけ本人らしい暮らしを探す。</p>
+  <p>死なない経営も同じ順番。<b>先に崖の線を引き、その内側で高さを探す。</b></p>
+</section>
+
+<section class="slide center" data-ch="7" data-title="無収入耐性">
+  <div class="ichigen">崖までの距離は手元のお金で決まる。だから問いは「崖に落ちる確率を抑えたうえで一番儲かる所は？」に変わる。</div>
+</section>
+
+<section class="slide" data-ch="7" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>みちお亭の無収入耐性は約何か月？</li>
+    <li>「赤字になる月が少ない方が安全」と言い切れる？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="7" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">約1.7か月</span>（150万円 ÷ 60万円＋30万円）</li>
+    <li><span class="ans">言い切れない。</span>1回の深さと、それが続くかどうか、そして蓄えの量で決まる。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第8章 ダム経営 -->
+<section class="slide" data-ch="8" data-title="ダム経営">
+  <h2>第8章　ダム経営 ― 蓄えが崖の景色を変える</h2>
+  <div class="bridge">崖までの距離は、手元のお金で決まると分かった。<br>だったら、<b>手元のお金を増やせば、崖は遠ざかる</b>はず。</div>
+</section>
+
+<section class="slide" data-ch="8" data-title="ダム経営">
+  <h2>松下幸之助の「ダム経営」</h2>
+  <p>ダムが雨の水を貯めて、川の流れを安定させるように、<br>経営にも<b>いざという時のための蓄え</b>を持っておく、という考え方。</p>
+  <p class="box">講演で「どうすればダムが作れるのか」と聞かれ、<br>「まず、ダムを作ろうと思うことです」と答えた。<br>→ 蓄えは、<b>作ろうという意志</b>から始まる。</p>
+  <p class="note">出典：この場面は稲盛和夫『生き方』（サンマーク出版, 2004年）などで紹介されている</p>
+</section>
+
+<section class="slide" data-ch="8" data-title="ダム経営">
+  <h2>ダムが深いほど、崖が遠くなる</h2>
+  <svg viewBox="0 0 1100 420" class="chart" role="img" aria-label="ダムと崖の図"><path d="M30,300 L410,300 L410,390 L500,390" fill="none" stroke="var(--fg)" stroke-width="3"/><text x="455" y="380" text-anchor="middle" class="ann crit">崖</text><rect x="50" y="230" width="120" height="70" fill="var(--water)" rx="4"/><rect x="170" y="220" width="14" height="80" fill="var(--muted)"/><text x="110" y="340" text-anchor="middle" class="tick">ダム（蓄え）</text><circle cx="350" cy="254" r="12" fill="var(--fg)"/><line x1="350" y1="266" x2="350" y2="292" stroke="var(--fg)" stroke-width="4"/><line x1="350" y1="324" x2="410" y2="324" stroke="var(--crit)" stroke-width="2"/><text x="380.0" y="354" text-anchor="middle" class="tick">崖まで</text><text x="265" y="30" text-anchor="middle" class="ann">ダムが浅い店</text><text x="265" y="62" text-anchor="middle" class="tick">頂上5,000円で、尽きる確率 6.4%</text><path d="M590,300 L970,300 L970,390 L1060,390" fill="none" stroke="var(--fg)" stroke-width="3"/><text x="1015" y="380" text-anchor="middle" class="ann crit">崖</text><rect x="610" y="120" width="120" height="180" fill="var(--water)" rx="4"/><rect x="730" y="110" width="14" height="190" fill="var(--muted)"/><text x="670" y="340" text-anchor="middle" class="tick">ダム（蓄え）</text><circle cx="780" cy="254" r="12" fill="var(--fg)"/><line x1="780" y1="266" x2="780" y2="292" stroke="var(--fg)" stroke-width="4"/><line x1="780" y1="324" x2="970" y2="324" stroke="var(--crit)" stroke-width="2"/><text x="875.0" y="354" text-anchor="middle" class="tick">崖まで</text><text x="825" y="30" text-anchor="middle" class="ann">ダムが深い店</text><text x="825" y="62" text-anchor="middle" class="tick">頂上5,000円で、尽きる確率 0.0%</text></svg>
+  <p class="note">左：蓄え150万円。右：蓄え300万円。同じ広告費でも、崖に落ちる確率が変わる。</p>
+</section>
+
+<section class="slide" data-ch="8" data-title="ダム経営">
+  <h2>蓄えが増えると、安全圏が広がる</h2>
+  <svg viewBox="0 0 1100 400" class="chart" role="img" aria-label="蓄えごとの安全圏"><text x="144" y="89" text-anchor="end" class="tick">蓄え100万円</text><text x="170.0" y="89" class="tick">安全圏なし（一番ましな所でも12%）</text><text x="144" y="164" text-anchor="end" class="tick">蓄え150万円</text><rect x="308.0" y="131" width="286.8" height="48" rx="4" fill="var(--s1)"><title>1,600〜4,700円</title></rect><text x="916.0" y="164" class="tick">1,600〜4,700円</text><text x="144" y="239" text-anchor="end" class="tick">蓄え200万円</text><rect x="261.8" y="206" width="453.2" height="48" rx="4" fill="var(--s3)"><title>1,100〜6,000円</title></rect><text x="916.0" y="239" class="tick">1,100〜6,000円</text><text x="144" y="314" text-anchor="end" class="tick">蓄え300万円</text><rect x="197.0" y="281" width="693.8" height="48" rx="4" fill="var(--s3)"><title>400〜7,900円</title></rect><text x="916.0" y="314" class="tick">400〜7,900円</text><line x1="622.5" x2="622.5" y1="40" y2="336" stroke="var(--crit)" stroke-width="2" stroke-dasharray="8 6"/><text x="622.5" y="28" text-anchor="middle" class="ann crit">利益の頂上 5,000円</text><text x="160.0" y="392" text-anchor="middle" class="tick">0円</text><text x="345.0" y="392" text-anchor="middle" class="tick">2,000円</text><text x="530.0" y="392" text-anchor="middle" class="tick">4,000円</text><text x="715.0" y="392" text-anchor="middle" class="tick">6,000円</text><text x="900.0" y="392" text-anchor="middle" class="tick">8,000円</text></svg>
+  <p class="note">資金が尽きる確率が5%以下になる広告費の範囲。蓄え300万円なら、頂上も安全圏に入る。体験用：python/03_dam.py</p>
+</section>
+
+<section class="slide" data-ch="8" data-title="ダム経営">
+  <h2>ダイヤルが2つになる</h2>
+  <div class="cols">
+    <div class="card"><h3>① 広告費</h3><p>どこまで攻めるか</p></div>
+    <div class="card"><h3>② 蓄えに回す額</h3><p>どれだけ守りを厚くするか</p></div>
+  </div>
+  <p style="margin-top:20px">毎月5万円を先に蓄えへ回すと、頂上5,000円で崖に落ちる確率は<br><b>6.4% → 3.0%</b>。安全圏の上限は4,700円 → 5,300円に広がる。</p>
+</section>
+
+<section class="slide" data-ch="8" data-title="ダム経営">
+  <h2>時間で考える：まず貯め、貯まったら攻める</h2>
+  <div class="flow" style="font-size:28px">
+    <span>最初の半年<br>広告 3,000円・残りは全部蓄えへ</span><i>→</i><span>蓄え 約182万円</span><i>→</i><span>頂上 5,000円で攻める<br>崖の確率 2.0%</span>
+  </div>
+  <p style="margin-top:28px" class="box">蓄えは、ただの守りではない。<br><b>将来リスクを取るための燃料</b>になる。</p>
+</section>
+
+<section class="slide" data-ch="8" data-title="ダム経営">
+  <h2>店主への伝え方（例）</h2>
+  <p class="big" style="font-weight:400">「最初の半年は、広告を1人3,000円までに抑えて、残ったお金は全部蓄えに回しましょう。半年後には蓄えが約182万円になり、1人5,000円まで広告を強めても安全圏に入ります」</p>
+</section>
+
+<section class="slide center" data-ch="8" data-title="ダム経営">
+  <div class="ichigen">ダム（蓄え）が深くなるほど崖は遠ざかり、同じ広告費でも安全になる。まず貯め、貯まったら攻める。</div>
+</section>
+
+<section class="slide" data-ch="8" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>松下幸之助によれば、ダムを作るのに最初に必要なものは？</li>
+    <li>蓄えが増えると、安全圏の広告費はどう変わる？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="8" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">ダムを作ろうと思うこと（意志）。</span></li>
+    <li><span class="ans">攻める側（高い広告費）まで広がる。</span>蓄え150万円なら上限4,700円、300万円なら7,900円。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第9章 4つの方策 -->
+<section class="slide" data-ch="9" data-title="蓄えを作る4つの方策">
+  <h2>第9章　蓄えを作る4つの方策</h2>
+  <div class="bridge">ダムが崖を遠ざけることは分かった。<br>では、<b>そのダムをどうやって作るか？</b></div>
+</section>
+
+<section class="slide" data-ch="9" data-title="蓄えを作る4つの方策">
+  <h2>ダムを作る方法は4つ</h2>
+  <ol class="big" style="font-weight:400">
+    <li>先に取り分ける</li>
+    <li>出ていくお金を減らす</li>
+    <li>入るお金を増やす</li>
+    <li>外にダムを持つ</li>
+  </ol>
+</section>
+
+<section class="slide" data-ch="9" data-title="蓄えを作る4つの方策">
+  <h2>① 先に取り分ける</h2>
+  <p class="big">「余ったら貯める」ではなく、「先に移す」</p>
+  <p>余った分は、たいてい何かに使ってしまう。<br>給料天引きの積み立てと同じで、<b>先に別の口座へ移す</b>。</p>
+</section>
+
+<section class="slide" data-ch="9" data-title="蓄えを作る4つの方策">
+  <h2>② 出ていくお金を減らす　③ 入るお金を増やす</h2>
+  <div class="cols">
+    <div class="card"><h3>② 減らす</h3><p>固定費（家賃・契約・リース）の見直し<br>食材の廃棄ロスを減らす</p></div>
+    <div class="card"><h3>③ 増やす</h3><p>値上げ<br>利益率の高いメニュー（売れたときに手元に多く残るメニュー）を育てる</p><p class="note">値上げで客足が減ることもある。それも計算で確かめる</p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="9" data-title="蓄えを作る4つの方策">
+  <h2>④ 外にダムを持つ：業績が良いうちに</h2>
+  <ul>
+    <li><span class="term">融資枠<small>（いざという時に、銀行から借りられる約束）</small></span></li>
+    <li><span class="term">共済<small>（毎月積み立てて、いざという時に借りたり受け取ったりできる仕組み。例：小規模企業共済、経営セーフティ共済）</small></span></li>
+  </ul>
+  <p class="box">業績が悪くなってからでは借りにくい。<b>晴れているうちに傘を用意する。</b><br>ただし借りたお金は返す必要がある。崖の手前の「非常用」。</p>
+</section>
+
+<section class="slide" data-ch="9" data-title="蓄えを作る4つの方策">
+  <h2>効き目は、計算で比べられる</h2>
+  <svg viewBox="0 0 1100 400" class="chart" role="img" aria-label="4つの方策の効き目"><text x="414" y="52" text-anchor="end" class="tick">何もしない</text><rect x="430" y="20" width="451.4" height="46" rx="4" fill="var(--muted)"/><text x="891.4" y="52" class="tick">6.4%</text><text x="414" y="124" text-anchor="end" class="tick">① 毎月5万円を先に取り分ける</text><rect x="430" y="92" width="207.3" height="46" rx="4" fill="var(--s1)"/><text x="647.3" y="124" class="tick">3.0%</text><text x="414" y="196" text-anchor="end" class="tick">② 固定費を月3万円減らす</text><rect x="430" y="164" width="234.9" height="46" rx="4" fill="var(--s1)"/><text x="674.9" y="196" class="tick">3.4%</text><text x="414" y="268" text-anchor="end" class="tick">③ 客単価を60円上げる</text><rect x="430" y="236" width="172.5" height="46" rx="4" fill="var(--s1)"/><text x="612.5" y="268" class="tick">2.5%</text><text x="414" y="340" text-anchor="end" class="tick">④ 外にダム（融資枠100万円）</text><rect x="430" y="308" width="5.6" height="46" rx="4" fill="var(--s1)"/><text x="445.6" y="340" class="tick">0.1%</text><line x1="780.0" x2="780.0" y1="10" y2="370" stroke="var(--crit)" stroke-width="2" stroke-dasharray="8 6"/><text x="780.0" y="394" text-anchor="middle" class="ann crit">5%の線</text></svg>
+  <p class="note">頂上5,000円で攻めるとき、1年以内に資金が尽きる確率（蓄え150万円）。③は客足が変わらないと仮定（平均利益は月47万円に）。</p>
+</section>
+
+<section class="slide" data-ch="9" data-title="蓄えを作る4つの方策">
+  <h2>読み方：数字は前提で変わる</h2>
+  <ul>
+    <li>④外のダムが一番効くが、借りたお金は返す必要がある</li>
+    <li>①先取りは、今日からできる</li>
+    <li>③値上げは、客足が減れば効き目が変わる</li>
+  </ul>
+  <p class="box">大事なのは順位ではなく、<b>その店の数字で比べてから選ぶ</b>こと。</p>
+</section>
+
+<section class="slide center" data-ch="9" data-title="蓄えを作る4つの方策">
+  <div class="ichigen">先に取り分ける・出費を減らす・入りを増やす・外にダムを持つ。どれが一番効くかは計算で比べられる。</div>
+</section>
+
+<section class="slide" data-ch="9" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>「余ったら貯める」が貯まりにくいのはなぜ？</li>
+    <li>融資枠は、いつ用意するのがよい？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="9" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">余った分は使ってしまうし、余らない月もあるから。</span>だから先に移す。</li>
+    <li><span class="ans">業績が良いうち。</span>悪くなってからでは借りにくい。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第10章 3つの型 -->
+<section class="slide" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <h2>第10章　店主の悩みを数字につなぐ ― 3つの型</h2>
+  <div class="bridge">ダムを作る方策は4つあった。<br>でも、どれを選ぶかは、<b>その店が何に困っているか</b>で決まる。</div>
+</section>
+
+<section class="slide" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <h2>アセスメントと同じ構造</h2>
+  <div class="cols">
+    <div class="card"><h3>ケアマネジメント</h3><p>本人の語り<br>↓<br>本人と環境がぶつかる所<br>↓<br>生活課題</p></div>
+    <div class="card"><h3>死なない経営</h3><p>店主の語り（悩み）<br>↓<br>店と環境がぶつかる所<br>↓<br>数字にした経営課題</p></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <h2>突発型：ある日、急に来る</h2>
+  <p>例：天候、予約のキャンセル、急な欠勤、取引先の倒産</p>
+  <p class="box">数字への翻訳：<b>月に何回起きて、1回でいくら失うか</b></p>
+  <p>使う道具：モンテカルロ法（第6章）</p>
+</section>
+
+<section class="slide" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <h2>じわじわ型：気づいたら変わっている</h2>
+  <p>例：食材費の高騰、客数の減少、人件費の上昇</p>
+  <p class="box">数字への翻訳：<b><span class="term">原価率<small>（売上のうち食材費が占める割合）</small></span>や客数の、時間による変化の向き</b></p>
+  <p>使う道具：<span class="term">機械学習<small>（データから予測の型をコンピュータに学ばせる方法）</small></span>・<span class="term">シナリオ分析<small>（「もし〜なら」を並べて比べること）</small></span>・見張り</p>
+</section>
+
+<section class="slide" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <h2>制約型：増やすものではなく、越えてはいけない線</h2>
+  <p>例：店主の働きすぎ、人手不足、守りたい味やこだわり</p>
+  <p class="box">数字への翻訳：<b>「これ以上は無理」という上限</b>（例：店主は週60時間まで）</p>
+  <p>使う道具：最適化の制約（第7章の「5%の線」と同じ仕組み）</p>
+</section>
+
+<section class="slide" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <h2>崖は2つある：お金の崖と、体の崖</h2>
+  <div class="cols">
+    <div class="card"><h3>お金の崖</h3><p>蓄えが尽きる</p></div>
+    <div class="card"><h3>体の崖</h3><p>店主が倒れる</p></div>
+  </div>
+  <p style="margin-top:20px">新しいお客さんが増えれば、仕込みも洗い物も増える。<br>お金の崖から遠くても、<b>体の崖に近づく広告費</b>がある。</p>
+</section>
+
+<section class="slide" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <h2>3つの型のまとめ</h2>
+  <table>
+    <tr><th>型</th><th>悩みの例</th><th>数字への翻訳</th><th>使う技術</th></tr>
+    <tr><td>突発型</td><td>天候・キャンセル・欠勤</td><td>月に何回、1回いくら</td><td>モンテカルロ法</td></tr>
+    <tr><td>じわじわ型</td><td>食材費・客数・人件費</td><td>変化の向き</td><td>機械学習・シナリオ分析・見張り</td></tr>
+    <tr><td>制約型</td><td>過重労働・人手・こだわり</td><td>越えてはいけない線</td><td>最適化の制約</td></tr>
+  </table>
+</section>
+
+<section class="slide center" data-ch="10" data-title="店主の悩みを数字につなぐ">
+  <div class="ichigen">悩みは「突発型・じわじわ型・制約型」に分けると数字に翻訳できる。崖は「お金の崖」と「体の崖」の2つ。</div>
+</section>
+
+<section class="slide" data-ch="10" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>「最近、仕入れ値がじわじわ上がって…」はどの型？</li>
+    <li>「週に1日は必ず休みたい」はどの型？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="10" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">じわじわ型。</span>原価率の変化の向きを追い、見張る。</li>
+    <li><span class="ans">制約型。</span>増やすものではなく、越えてはいけない線として計算に入れる。</li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第11章 全体の地図 -->
+<section class="slide" data-ch="11" data-title="全体の地図">
+  <h2>第11章　全体の地図 ―「死なないサービス」の技術構成</h2>
+  <div class="bridge">店主の悩みを、数字に翻訳できるようになった。<br>では、それを<b>毎回くり返せるサービス</b>として、どう並べるか？</div>
+</section>
+
+<section class="slide" data-ch="11" data-title="全体の地図">
+  <h2>9つの段階（前半）：測って、理解して、ぶれを数える</h2>
+  <table>
+    <tr><th>順</th><th>技術</th><th>役割</th></tr>
+    <tr><td>0</td><td>データ整備</td><td>レジ（POS）や会計のデータを、分析できる形にする</td></tr>
+    <tr><td>1</td><td>体力の測定</td><td>蓄えで何か月耐えられるかを測る</td></tr>
+    <tr><td>2</td><td><span class="term">解釈統計<small>（何が効いているかを理解する統計）</small></span></td><td>経営に影響する要因を理解する</td></tr>
+    <tr><td>3</td><td>機械学習</td><td>条件に応じた結果を予測する</td></tr>
+    <tr><td>4</td><td>モンテカルロ法</td><td>ぶれを含めて、資金が尽きる確率を出す</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="11" data-title="全体の地図">
+  <h2>9つの段階（後半）：安全圏で探して、示して、見張る</h2>
+  <table>
+    <tr><th>順</th><th>技術</th><th>役割</th></tr>
+    <tr><td>5</td><td>制約付き最適化</td><td>安全圏の中で一番儲かる条件を探す</td></tr>
+    <tr><td>6</td><td>シナリオ分析</td><td>値上げ・固定費削減・蓄え策などを比べる</td></tr>
+    <tr><td>7</td><td>意思決定支援</td><td>店主が選ぶための地図を示す</td></tr>
+    <tr><td>8</td><td>見張り</td><td>前提の変化に気づいて、1に戻る</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="11" data-title="全体の地図">
+  <h2>第1〜10章は、9つの段階のここに当たる</h2>
+  <div class="map">
+    <div><b>0 データ整備</b><span>1 CPO</span><span>2 LTV</span></div>
+    <div><b>1 体力の測定</b><span>7 無収入耐性</span></div>
+    <div><b>2 解釈統計</b><span>3 誰から来るか</span><span>4 効きが鈍る</span><span>5 地図の推測</span></div>
+    <div><b>3 機械学習</b><span>5 地図の推測</span><span>10 じわじわ型</span></div>
+    <div><b>4 モンテカルロ法</b><span>6 平均の罠</span><span>7 崖の確率</span><span>10 突発型</span></div>
+    <div><b>5 制約付き最適化</b><span>5 頂上探し</span><span>7 5%の線</span><span>10 制約型</span></div>
+    <div><b>6 シナリオ分析</b><span>8 ダム</span><span>9 4つの方策</span></div>
+    <div><b>7 意思決定支援</b><span>8 店主への伝え方</span></div>
+    <div><b>8 見張り</b><span>10 じわじわ型</span><i>→ 1に戻る</i></div>
+  </div>
+  <p class="note" style="margin-top:10px">太字が9つの段階、その下の札が章（数字は章番号）。</p>
+</section>
+
+<section class="slide" data-ch="11" data-title="全体の地図">
+  <h2>ケアマネジメントの一周と、同じ形</h2>
+  <div class="cols">
+    <div class="card"><h3>ケアマネジメント</h3><p>アセスメント → ケアプラン → サービス実施 → モニタリング → 再アセスメント</p></div>
+    <div class="card"><h3>死なないサービス</h3><p>測る（0〜2） → 予測・ぶれを数える（3〜4） → 安全圏で探す・比べる（5〜6） → 示す（7） → 見張る（8） → 測り直す</p></div>
+  </div>
+</section>
+
+<section class="slide center" data-ch="11" data-title="全体の地図">
+  <div class="ichigen">測る→理解する→予測する→ぶれを数える→安全圏で探す→比べる→示す→見張る、の一周。</div>
+</section>
+
+<section class="slide" data-ch="11" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>「見張り」で前提の変化に気づいたら、どこへ戻る？</li>
+    <li>第7章の「5%の線の内側で一番儲かる所」は、9段階のどれ？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="11" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">1「体力の測定」。</span>測り直して、もう一周する（再アセスメントと同じ）。</li>
+    <li><span class="ans">5「制約付き最適化」。</span></li>
+  </ol></div>
+</section>
+
+<!-- ===================================================== 第12章 まとめ -->
+<section class="slide" data-ch="12" data-title="まとめ">
+  <h2>第12章　まとめ ― 一本の道</h2>
+  <div class="bridge" style="margin-bottom:24px">ここまでで、広告費・崖・ダム・悩み・サービスの地図がそろった。<br>最後に、<b>全部を一本の道として</b>見直す。</div>
+  <div class="flow" style="font-size:24px">
+    <span>CPO<br><small>1人の入場料</small></span><i>→</i>
+    <span>LTV<br><small>1人の生涯の儲け</small></span><i>→</i>
+    <span>イノベーター<br><small>後の客ほど高い</small></span><i>→</i>
+    <span>逓減<br><small>効きが鈍る</small></span><i>→</i>
+    <span>山<br><small>頂上5,000円</small></span><i>→</i>
+    <span>崖<br><small>外れ月が痛い</small></span><i>→</i>
+    <span>ダム<br><small>崖を遠ざける</small></span><i>→</i>
+    <span>方策<br><small>ダムの作り方</small></span><i>→</i>
+    <span>悩み<br><small>3つの型</small></span><i>→</i>
+    <span>全体構成<br><small>9段階の一周</small></span>
+  </div>
+</section>
+
+<section class="slide" data-ch="12" data-title="まとめ">
+  <h2>2つの問い</h2>
+  <div class="cols">
+    <div class="card"><h3>利益最大化</h3><p>「どこまで進めば一番儲かるか？」</p><p>→ 5,000円・月40.6万円<br>崖の確率 <span class="mark">6.4%</span></p></div>
+    <div class="card" style="border:3px solid var(--accent)"><h3>死なない経営</h3><p>「崖から落ちない範囲で、十分な高さはどこか？」</p><p>→ 4,700円・月40.5万円<br>崖の確率 <span class="good">4.7%</span></p></div>
+  </div>
+  <p class="note" style="margin-top:14px">頂上の99.8%の高さで、崖の線の内側に立てる（蓄え150万円のとき）。</p>
+</section>
+
+<section class="slide" data-ch="12" data-title="まとめ">
+  <h2>みちお亭の数字のおさらい</h2>
+  <table style="font-size:24px">
+    <tr><th>1人あたり広告費</th><th class="r">新しいお客さん</th><th class="r">月の平均利益</th><th class="r">赤字月</th><th class="r">1年で尽きる確率<br>（蓄え150万円）</th><th class="r">同（300万円）</th></tr>
+    <tr><td>2,000円</td><td class="r">27人</td><td class="r">28万円</td><td class="r">1.9%</td><td class="r">1.4%</td><td class="r">0.0%</td></tr>
+    <tr><td>3,000円</td><td class="r">39人</td><td class="r">35万円</td><td class="r">3.0%</td><td class="r">0.9%</td><td class="r">0.0%</td></tr>
+    <tr><td>4,000円</td><td class="r">49人</td><td class="r">39万円</td><td class="r">4.7%</td><td class="r">2.2%</td><td class="r">0.0%</td></tr>
+    <tr class="hl"><td>5,000円（頂上）</td><td class="r">57人</td><td class="r">41万円</td><td class="r">7.1%</td><td class="r">6.4%</td><td class="r">0.0%</td></tr>
+    <tr><td>6,000円</td><td class="r">65人</td><td class="r">39万円</td><td class="r">10.4%</td><td class="r">16.6%</td><td class="r">0.1%</td></tr>
+  </table>
+  <p class="note" style="margin-top:12px">すべて説明用の仮の数値。python/michio_settings.py の設定から計算しています。</p>
+</section>
+
+<section class="slide center" data-ch="12" data-title="まとめ">
+  <p class="huge">数学は地図を描き、<br>どこに立つかは店主が決める。</p>
+</section>
+
+<section class="slide center" data-ch="12" data-title="まとめ">
+  <div class="ichigen">数学は地図を描き、どこに立つかは店主が決める。</div>
+</section>
+
+<section class="slide" data-ch="12" data-title="確認クイズ">
+  <div class="quiz"><ol>
+    <li>頂上（5,000円）から安全圏の端（4,700円）に下がると、利益と崖の確率はどう変わる？</li>
+    <li>「どこに立つか」を決めるのは誰？</li>
+  </ol></div>
+</section>
+<section class="slide" data-ch="12" data-title="答え">
+  <div class="answer"><ol>
+    <li><span class="ans">利益は月40.6万円 → 40.5万円とほぼ同じ。崖の確率は6.4% → 4.7%に下がる。</span></li>
+    <li><span class="ans">店主。</span>数学は地図を描くところまで。</li>
+  </ol></div>
+</section>
+
+<section class="slide center" data-ch="12" data-title="おわりに">
+  <p class="huge">あなたが好きな裏通りの味が、<br>10年後もそこにあるように</p>
+</section>
+
+<!-- ===================================================== 付録 -->
+<section class="slide" data-ch="付録" data-title="用語の言いかえ一覧">
+  <h2>付録　用語の言いかえ一覧（1）</h2>
+  <table>
+    <tr><td><b>CPO</b></td><td>新しいお客さん1人を呼ぶのにかかった広告費</td></tr>
+    <tr><td><b>LTV</b></td><td>1人が通い続けて残してくれる利益の合計</td></tr>
+    <tr><td><b>イノベーター理論</b></td><td>新しいものは、飛びつく人から慎重な人へ広がる</td></tr>
+    <tr><td><b>利益逓減</b></td><td>増やすほど、増えた分の効き目が小さくなる</td></tr>
+    <tr><td><b>微分</b></td><td>坂の傾きを測ること</td></tr>
+    <tr><td><b>最適化</b></td><td>一番よい点を探すこと</td></tr>
+    <tr><td><b>グリッドサーチ</b></td><td>全部の地点を測って、一番を選ぶ</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="付録" data-title="用語の言いかえ一覧">
+  <h2>付録　用語の言いかえ一覧（2）</h2>
+  <table>
+    <tr><td><b>モンテカルロ法</b></td><td>起こりうる月をたくさん作って数える</td></tr>
+    <tr><td><b>無収入耐性</b></td><td>売上ゼロで何か月もつか</td></tr>
+    <tr><td><b>確率制約付き最適化</b></td><td>越えてはいけない線の内側で、一番を探す</td></tr>
+    <tr><td><b>融資枠・共済</b></td><td>いざという時に借りられる約束・積み立ての仕組み</td></tr>
+    <tr><td><b>原価率</b></td><td>売上のうち食材費が占める割合</td></tr>
+    <tr><td><b>機械学習・シナリオ分析</b></td><td>データから予測の型を学ばせる・「もし〜なら」を並べて比べる</td></tr>
+    <tr><td><b>解釈統計</b></td><td>何が効いているかを理解する統計</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="付録" data-title="手を動かして確かめる">
+  <h2>付録　手を動かして確かめる</h2>
+  <table>
+    <tr><td><b>01_grid_search.py</b></td><td>利益の山を100円ずつ調べ、頂上を探す（第4・5章）</td></tr>
+    <tr><td><b>02_monte_carlo.py</b></td><td>広告費ごとに、資金が尽きる確率を数える（第6・7章）</td></tr>
+    <tr><td><b>03_dam.py</b></td><td>蓄えを変えると安全圏がどう広がるか、4つの方策の比較（第8・9章）</td></tr>
+    <tr><td><b>michio_settings.py</b></td><td>みちお亭の設定。ここを書きかえると全部が変わる</td></tr>
+  </table>
+  <p class="note" style="margin-top:16px">準備：pip install numpy matplotlib matplotlib-fontja　／　例：蓄えを200万円に変えて、02を動かしてみる</p>
+</section>
+
+</div>
+<div id="foot"><span>※数字はすべて説明用の仮の数値</span><span id="pg"></span></div>
+<div id="bar"></div>
+<div id="nav"><button id="prev" aria-label="前へ">←</button><button id="next" aria-label="次へ">→</button></div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage');
+  slides.forEach(function(s){
+    var ch=s.getAttribute('data-ch'), t=s.getAttribute('data-title');
+    if(s.querySelector('h1')) return;
+    var d=document.createElement('div'); d.className='chap';
+    d.textContent=(ch==='付録'?'付録':'第'+ch+'章')+'　'+t;
+    s.insertBefore(d,s.firstChild);
+  });
+  var i=0;
+  function fit(){var k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,j){s.classList.toggle('on',j===i);});
+    document.getElementById('pg').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+  }
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();show(i+1);}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();show(i-1);}
+    else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(slides.length-1);}
+  });
+  document.getElementById('next').onclick=function(){show(i+1);};
+  document.getElementById('prev').onclick=function(){show(i-1);};
+  addEventListener('resize',fit); fit();
+  var h=parseInt((location.hash||'').slice(1),10); show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>

@@ -1,2 +1,4 @@
 # 元のイラストから作った背景画像は公開しない
 robot_bg.png
+seminar/python/*.png
+__pycache__/
