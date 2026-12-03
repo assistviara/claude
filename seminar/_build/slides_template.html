@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
 <title>死なない経営の数理</title>
 <style>
 :root{
@@ -31,6 +32,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg)}
 body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;overflow:hidden}
+#viewport{position:fixed;inset:0;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
 .slide{position:absolute;inset:0;padding:56px 80px 64px;display:none;flex-direction:column;font-size:28px;line-height:1.6;background:var(--bg)}
 .slide.on{display:flex}
@@ -93,6 +95,47 @@ tr.hl td{background:var(--panel);font-weight:700}
 #bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}
 #nav{position:fixed;right:12px;top:10px;display:flex;gap:8px;z-index:9;opacity:.6}
 #nav button{font:inherit;font-size:16px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.reveal,#mhead{display:none}
+@media (max-width:700px){
+  html,body{height:auto}
+  body{overflow:auto;overflow-x:clip}
+  #viewport{position:static;overflow:visible}
+  #stage{position:static;width:auto;height:auto;transform:none!important}
+  .slide{display:flex!important;position:relative;inset:auto;height:auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px));font-size:17px;line-height:1.65;border-bottom:1px solid var(--line)}
+  .slide.center{min-height:36vh}
+  .chap{font-size:13px}
+  h1{font-size:30px}
+  h2{font-size:22px;margin-bottom:14px}
+  h3{font-size:18px}
+  .big{font-size:20px}
+  .huge{font-size:23px}
+  .note{font-size:14px}
+  .bridge{font-size:17px;padding:14px 16px}
+  .bridge::before{font-size:13px}
+  .ichigen{font-size:20px;padding:18px}
+  .ichigen::before{font-size:14px}
+  .quiz,.answer{font-size:18px}
+  .quiz::before,.answer::before{font-size:15px}
+  table{font-size:15px!important;display:block;overflow-x:auto}
+  th{font-size:13px}
+  th,td{padding:6px 8px}
+  .two,.cols,.cols3{grid-template-columns:minmax(0,1fr);gap:14px}
+  .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .map div{font-size:14px}
+  .map b{font-size:15px}
+  .card{font-size:16px;padding:14px 16px}
+  .card h3{font-size:18px}
+  .flow{font-size:14px!important;gap:6px}
+  .flow span{padding:6px 10px}
+  .box{padding:14px 16px}
+  .formula{font-size:14px}
+  .sx{overflow-x:auto;margin:0 -4px}
+  .sx>svg.chart{width:680px;max-width:none}
+  #foot,#bar,#nav{display:none}
+  #mhead{display:block;padding:12px max(16px,env(safe-area-inset-left,0px));font-size:13px;color:var(--sub);border-bottom:1px solid var(--line)}
+  .reveal{display:inline-block;font:inherit;font-size:16px;padding:10px 18px;border-radius:10px;border:1px solid var(--s3);background:var(--bg);color:var(--fg);margin-top:4px}
+  .closed .answer{display:none}
+}
 @media print{
   @page{size:1280px 720px;margin:0}
   body{overflow:visible}
@@ -103,7 +146,8 @@ tr.hl td{background:var(--panel);font-weight:700}
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="mhead">※数字はすべて説明用の仮の数値。スマホを横向きにすると、1枚ずつのスライド表示になります。</div>
+<div id="viewport"><div id="stage">
 
 <!-- ===================================================== 第0章 -->
 <section class="slide center" data-ch="0" data-title="はじめに">
@@ -966,9 +1010,10 @@ tr.hl td{background:var(--panel);font-weight:700}
   <p class="note" style="margin-top:16px">準備：pip install numpy matplotlib matplotlib-fontja　／　例：蓄えを200万円に変えて、02を動かしてみる</p>
 </section>
 
-</div>
 <div id="foot"><span>※数字はすべて説明用の仮の数値</span><span id="pg"></span></div>
 <div id="bar"></div>
+</div>
+</div>
 <div id="nav"><button id="prev" aria-label="前へ">←</button><button id="next" aria-label="次へ">→</button></div>
 <script>
 (function(){
@@ -981,8 +1026,19 @@ tr.hl td{background:var(--panel);font-weight:700}
     d.textContent=(ch==='付録'?'付録':'第'+ch+'章')+'　'+t;
     s.insertBefore(d,s.firstChild);
   });
+  [].slice.call(document.querySelectorAll('.slide > svg.chart')).forEach(function(g){
+    var w=document.createElement('div'); w.className='sx'; g.parentNode.insertBefore(w,g); w.appendChild(g);
+  });
+  slides.forEach(function(s){
+    if(!s.querySelector('.answer')) return;
+    s.classList.add('closed');
+    var b=document.createElement('button'); b.className='reveal'; b.type='button'; b.textContent='答えを見る';
+    b.onclick=function(){s.classList.remove('closed'); b.remove();};
+    s.insertBefore(b,s.querySelector('.answer'));
+  });
+  var mobile=window.matchMedia('(max-width:700px)');
   var i=0;
-  function fit(){var k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
+  function fit(){var v=document.getElementById('viewport');var k=Math.min(v.clientWidth/1280,v.clientHeight/720);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
   function show(n){
     i=Math.max(0,Math.min(slides.length-1,n));
     slides.forEach(function(s,j){s.classList.toggle('on',j===i);});
@@ -997,8 +1053,17 @@ tr.hl td{background:var(--panel);font-weight:700}
   });
   document.getElementById('next').onclick=function(){show(i+1);};
   document.getElementById('prev').onclick=function(){show(i-1);};
+  var tx=null,ty=null;
+  addEventListener('touchstart',function(e){if(mobile.matches)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  addEventListener('touchend',function(e){
+    if(mobile.matches||tx===null)return;
+    var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty; tx=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){show(dx<0?i+1:i-1);}
+    else if(Math.abs(dx)<10&&Math.abs(dy)<10&&e.target.tagName!=='BUTTON'){show(e.changedTouches[0].clientX>innerWidth/2?i+1:i-1);}
+  },{passive:true});
   addEventListener('resize',fit); fit();
   var h=parseInt((location.hash||'').slice(1),10); show(isNaN(h)?0:h-1);
+  if(mobile.matches&&!isNaN(h)&&slides[h-1]){slides[h-1].scrollIntoView();}
 })();
 </script>
 </body>

@@ -215,7 +215,7 @@ def k(v):
 def svg_mountain(mode):
     xs = np.arange(0, 12_001, 100)
     ys = 平均利益(xs) / 10_000
-    p = Plot(1100, 470, 0, 12_000, 0, 45, mt=60)
+    p = Plot(1100, 390, 0, 12_000, 0, 45, mt=60)
     p.axes(range(0, 12_001, 2000), range(0, 46, 10), lambda t: f"{t:,}", lambda t: f"{t}",
            "お客さん1人を呼ぶのにかける広告費（円）", "月の平均利益（万円）")
     p.line(xs, ys, C1)
@@ -309,7 +309,7 @@ def svg_hist():
 
 def svg_ruin():
     v = SAFE[1_500_000]
-    p = Plot(1100, 440, 0, 8000, 0, 100, mt=60)
+    p = Plot(1100, 390, 0, 8000, 0, 100, mt=60)
     lo, hi = v["range"]
     p.out.append(f'<rect x="{p.X(lo):.1f}" y="{p.mt}" width="{p.X(hi)-p.X(lo):.1f}" height="{p.Y(0)-p.mt:.1f}" fill="var(--safe)"/>')
     p.axes(range(0, 8001, 1000), range(0, 101, 25), lambda t: f"{t:,}", lambda t: f"{t}", "お客さん1人を呼ぶのにかける広告費（円）", "1年以内に資金が尽きる確率（%）")
